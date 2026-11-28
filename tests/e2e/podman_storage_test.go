@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"altlinux.space/alt-atomic/selenite/tests/e2e/internal/e2etest"
@@ -33,7 +32,7 @@ func TestPodmanStoragePermissions(t *testing.T) {
     restart: always
     healthcheck:
       test: ["CMD-SHELL", "[ \"$(stat -c '%U:%G' /var/cache/apt)\" = \"root:rpm\" ]"]
-      interval: 30s
+      interval: 5s
       timeout: 5s
       retries: 1
       start_period: 1s
@@ -44,12 +43,9 @@ func TestPodmanStoragePermissions(t *testing.T) {
 		require.Equal(t, "no stacks deployed\n", out)
 
 		client.DeployStack(t, stackName, stack)
-		out = client.Run(t, "stack list")
-		require.Contains(t, out, stackName)
-
-		time.Sleep(2 * time.Second)
-		out = client.Run(t, "stack ps "+stackName)
-		require.Contains(t, out, "(healthy)")
+		client.WaitStackRunning(t, stackName)
+		time.Sleep(3 * time.Second)
+		client.WaitStackHealthy(t, stackName)
 	})
 
 	e2etest.Step(t, "reboot", func(t *testing.T) {
@@ -58,8 +54,6 @@ func TestPodmanStoragePermissions(t *testing.T) {
 
 	e2etest.Step(t, "stack healthy after reboot", func(t *testing.T) {
 		client.Reconnect(t, 120*time.Second)
-		time.Sleep(2 * time.Second)
-		out := client.Run(t, "stack ps "+stackName)
-		assert.Contains(t, out, "(healthy)")
+		client.WaitStackHealthy(t, stackName)
 	})
 }
