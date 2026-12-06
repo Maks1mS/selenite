@@ -78,6 +78,11 @@ func TestStack(t *testing.T) {
 		assert.Contains(t, out, "start-log-test")
 	})
 
+	e2etest.Step(t, "stack logs -f streams output", func(t *testing.T) {
+		lines := strings.Split(strings.TrimSpace(client.Run(t, "stack logs "+stackName)), "\n")
+		client.ExpectStreamOutput(t, "stack logs -f "+stackName, lines[len(lines)-1], 30*time.Second)
+	})
+
 	e2etest.Step(t, "import volume", func(t *testing.T) {
 		volumeData, err := testdataFS.ReadFile("testdata/volume.tar.zst")
 		require.NoError(t, err)
