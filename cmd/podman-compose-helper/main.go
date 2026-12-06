@@ -52,8 +52,25 @@ func main() {
 		cmdutils.Fatal("chdir %s: %v\n", stackPath, err)
 	}
 
+	env := setEnv(privdrop.BuildEnv(u),
+		// without this, 'logs -f' output never reaches the client.
+		"PYTHONUNBUFFERED", "1",
+	)
+
 	args := append([]string{"podman-compose", subcommand}, extra...)
-	if err := syscall.Exec(podmanCompose, args, privdrop.BuildEnv(u)); err != nil { //nolint:gosec // podmanCompose is a const, subcommand is allow-listed
+	if err := syscall.Exec(podmanCompose, args, env); err != nil { //nolint:gosec // podmanCompose is a const, subcommand is allow-listed
 		cmdutils.Fatal("exec: %v\n", err)
 	}
+}
+
+// setEnv returns env with key set to value, replacing any existing entry.
+func setEnv(env []string, key, value string) []string {
+	prefix := key + "="
+	result := make([]string, 0, len(env)+1)
+	for _, e := range env {
+		if !strings.HasPrefix(e, prefix) {
+			result = append(result, e)
+		}
+	}
+	return append(result, prefix+value)
 }
