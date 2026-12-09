@@ -151,6 +151,12 @@ func (a *AccessApplier) Validate(_ context.Context) error {
 	if err := a.validateAuthGuard(); err != nil {
 		return err
 	}
+	if err := a.validateUsers(); err != nil {
+		return err
+	}
+	if err := a.validateTrustedUserCAKeys(); err != nil {
+		return err
+	}
 	return a.validateRoot()
 }
 
@@ -194,6 +200,39 @@ func (a *AccessApplier) validateAuthGuard() error {
 	return nil
 }
 
+func (a *AccessApplier) validateUsers() error {
+	seen := make(map[string]struct{}, len(a.newParams.Users))
+	for _, user := range a.newParams.Users {
+		if user.Name == "" {
+			return errors.New("user name can't be empty")
+		}
+		if _, dup := seen[user.Name]; dup {
+			return fmt.Errorf("duplicate user name %q", user.Name)
+		}
+		seen[user.Name] = struct{}{}
+
+		for _, keyStr := range user.Keys {
+			if _, _, _, _, err := gossh.ParseAuthorizedKey([]byte(keyStr)); err != nil {
+				return fmt.Errorf("incorrect key: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+func (a *AccessApplier) validateTrustedUserCAKeys() error {
+	for _, keyStr := range a.newParams.TrustedUserCAKeys {
+		pk, _, _, _, err := gossh.ParseAuthorizedKey([]byte(keyStr))
+		if err != nil {
+			return fmt.Errorf("incorrect trusted CA key: %w", err)
+		}
+		if _, isCert := pk.(*gossh.Certificate); isCert {
+			return errors.New("trusted CA key must be a plain public key, not a certificate")
+		}
+	}
+	return nil
+}
+
 func (a *AccessApplier) validateRoot() error {
 	hasRoot := false
 	hasRootWithKeys := false
@@ -205,17 +244,13 @@ func (a *AccessApplier) validateRoot() error {
 				hasRootWithKeys = true
 			}
 		}
-		for _, keyStr := range user.Keys {
-			_, _, _, _, err := gossh.ParseAuthorizedKey([]byte(keyStr))
-			if err != nil {
-				return fmt.Errorf("incorrect key: %w", err)
-			}
-		}
 	}
 
 	if !hasRoot {
 		return errors.New("at least one user must have the root role")
 	}
+	// Root must keep a static key as a break-glass fallback in case the CA is
+	// unavailable; certificates only complement it.
 	if !hasRootWithKeys {
 		return errors.New("at least one root user must have keys")
 	}

@@ -78,6 +78,21 @@ memory:
 	})
 }
 
+func TestParseMachineConfigTrustedUserCAKeys(t *testing.T) {
+	b := []byte(`
+access:
+  trusted_user_ca_keys:
+    - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeFakeFakeFakeFakeFakeFakeFakeFakeFake openbao-ca"
+  users:
+    - name: root
+      roles: [root]
+`)
+	cfg, err := ParseMachineConfig(b)
+	require.NoError(t, err)
+	require.Len(t, cfg.Access.TrustedUserCAKeys, 1)
+	require.Equal(t, "root", cfg.Access.Users[0].Name)
+}
+
 func TestParseMachineConfigAbsentFieldsAreNone(t *testing.T) {
 	cfg, err := ParseMachineConfig([]byte(`access:
   users:
