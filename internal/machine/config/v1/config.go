@@ -39,9 +39,10 @@ type AuthGuardConfig struct {
 }
 
 type AccessConfig struct {
-	Users     []User          `yaml:"users,omitempty" json:"users,omitempty"`
-	Roles     []Role          `yaml:"roles,omitempty" json:"roles,omitempty"`
-	AuthGuard AuthGuardConfig `yaml:"auth_guard,omitempty" json:"auth_guard,omitempty"`
+	Users             []User          `yaml:"users,omitempty" json:"users,omitempty"`
+	Roles             []Role          `yaml:"roles,omitempty" json:"roles,omitempty"`
+	TrustedUserCAKeys []string        `yaml:"trusted_user_ca_keys,omitempty" json:"trusted_user_ca_keys,omitempty"`
+	AuthGuard         AuthGuardConfig `yaml:"auth_guard,omitempty" json:"auth_guard,omitempty"`
 }
 
 // SysctlConfig holds kernel parameters to apply via sysctl.

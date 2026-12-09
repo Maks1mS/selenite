@@ -88,6 +88,24 @@ func (c *Client) PublicKey() gossh.PublicKey {
 	return c.publicKey
 }
 
+// Addr returns the VM's SSH address.
+func (c *Client) Addr() string {
+	return c.addr
+}
+
+// Redial drops the current connection and establishes a new one with the same
+// key. Useful to re-authenticate after access config changes.
+func (c *Client) Redial(t testing.TB) {
+	t.Helper()
+	_ = c.ssh.Close()
+	cfg, _, err := makeSSHConfig(c.privateKey)
+	require.NoError(t, err, "redial: create signer")
+	ssh, err := dialSSH(c.addr, cfg, 30*time.Second)
+	require.NoError(t, err, "redial")
+	c.ssh = ssh
+	t.Cleanup(func() { _ = ssh.Close() })
+}
+
 // Reconnect re-establishes the SSH connection after a reboot, waiting for
 // the VM to go offline and come back within the timeout.
 func (c *Client) Reconnect(t testing.TB, timeout time.Duration) {

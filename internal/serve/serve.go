@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"slices"
 	"strconv"
 	"time"
 
@@ -37,22 +38,16 @@ func extractIP(addr net.Addr) string {
 	return host
 }
 
-// publicKeyAuthInner returns true if key matches any configured user, or if no users
-// are configured (provision mode).
+// publicKeyAuthInner returns true if the key resolves to a configured user
+// (by authorized key or by trusted-CA certificate), or if no users are
+// configured (provision mode).
 func publicKeyAuthInner(_ ssh.Context, key ssh.PublicKey) bool {
 	cfg, err := v1.ConfigStore{}.Load()
 	if err != nil || len(cfg.Access.Users) == 0 {
 		return true // provision mode: accept any key
 	}
-	for _, user := range cfg.Access.Users {
-		for _, keyStr := range user.Keys {
-			pk, _, _, _, err := gossh.ParseAuthorizedKey([]byte(keyStr))
-			if err == nil && ssh.KeysEqual(key, pk) {
-				return true
-			}
-		}
-	}
-	return false
+	_, err = MatchUser(cfg.Access, key)
+	return err == nil
 }
 
 // publicKeyAuth returns a handler that checks authguard before delegating to
@@ -103,6 +98,76 @@ func findUserByKey(users []v1.User, key gossh.PublicKey) *v1.User {
 	return nil
 }
 
+// sourceAddressCriticalOption restricts the client addresses a certificate
+// may be used from. The SSH server enforces it, validation only allowlists it.
+const sourceAddressCriticalOption = "source-address"
+
+func MatchUser(cfg v1.AccessConfig, key gossh.PublicKey) (*v1.User, error) {
+	if cert, ok := key.(*gossh.Certificate); ok {
+		return matchCertUser(cfg, cert)
+	}
+	if user := findUserByKey(cfg.Users, key); user != nil {
+		return user, nil
+	}
+	return nil, errors.New("unknown public key")
+}
+
+func matchCertUser(cfg v1.AccessConfig, cert *gossh.Certificate) (*v1.User, error) {
+	if cert.CertType != gossh.UserCert {
+		return nil, errors.New("certificate is not a user certificate")
+	}
+
+	trustedCAs := make([]gossh.PublicKey, 0, len(cfg.TrustedUserCAKeys))
+	for _, keyStr := range cfg.TrustedUserCAKeys {
+		ca, _, _, _, err := gossh.ParseAuthorizedKey([]byte(keyStr))
+		if err != nil {
+			return nil, fmt.Errorf("parse trusted CA key: %w", err)
+		}
+		trustedCAs = append(trustedCAs, ca)
+	}
+
+	checker := gossh.CertChecker{
+		IsUserAuthority: func(auth gossh.PublicKey) bool {
+			for _, ca := range trustedCAs {
+				if ssh.KeysEqual(auth, ca) {
+					return true
+				}
+			}
+			return false
+		},
+		Clock:                    time.Now,
+		SupportedCriticalOptions: []string{sourceAddressCriticalOption},
+	}
+
+	// CheckCert does not verify that the signing CA is trusted, so
+	// IsUserAuthority must be checked explicitly.
+	if !checker.IsUserAuthority(cert.SignatureKey) {
+		return nil, errors.New("certificate signed by unrecognized authority")
+	}
+	if len(cert.ValidPrincipals) == 0 {
+		return nil, errors.New("certificate has no principals")
+	}
+
+	var matched *v1.User
+	for i := range cfg.Users {
+		if !slices.Contains(cert.ValidPrincipals, cfg.Users[i].Name) {
+			continue
+		}
+		if matched != nil {
+			return nil, fmt.Errorf("certificate principals map to multiple users (%q and %q)", matched.Name, cfg.Users[i].Name)
+		}
+		matched = &cfg.Users[i]
+	}
+	if matched == nil {
+		return nil, errors.New("certificate principals do not match any user")
+	}
+
+	if err := checker.CheckCert(matched.Name, cert); err != nil {
+		return nil, fmt.Errorf("check certificate: %w", err)
+	}
+	return matched, nil
+}
+
 // cmdMiddleware runs the cli app for each SSH session.
 func cmdMiddleware(next ssh.Handler) ssh.Handler {
 	return func(sess ssh.Session) {
@@ -138,8 +203,9 @@ func authMiddleware(next ssh.Handler) ssh.Handler {
 			return
 		}
 
-		matchedUser := findUserByKey(cfg.Access.Users, sess.PublicKey())
-		if matchedUser == nil {
+		matchedUser, err := MatchUser(cfg.Access, sess.PublicKey())
+		if err != nil {
+			log.Warn("unauthorized key", "err", err)
 			wish.Println(sess, "I don't know who you are!")
 			_ = sess.Exit(1)
 			return
