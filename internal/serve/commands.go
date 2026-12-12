@@ -113,6 +113,9 @@ func AppCmd(sess ssh.Session) *cli.Command {
 			provisionCommand(sess),
 			// versionCommand(),
 		},
+		// SSH command errors must not terminate the controller.
+		// The session handler reports errors to the client.
+		ExitErrHandler: func(context.Context, *cli.Command, error) {},
 		Before: func(ctx context.Context, c *cli.Command) (context.Context, error) {
 			isProvision, _ := ctx.Value(ctxIsProvisionMode).(bool)
 			if !isProvision {
