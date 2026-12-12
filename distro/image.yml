@@ -65,6 +65,8 @@ modules:
         VARIANT_ID: "cloud"
         BUILD_ID: "Selenite ${{ Env.VERSION }}"
         BUG_REPORT_URL: "https://altlinux.space/alt-atomic/selenite/issues"
+        HOME_URL: "https://seleniteos.ru/"
+        DOCUMENTATION_URL: "https://docs.seleniteos.ru/"
 
   - name: Post build checks
     type: include
