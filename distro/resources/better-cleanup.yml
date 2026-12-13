@@ -8,6 +8,13 @@ modules:
         - /var/cache/apt/srcpkgcache.bin
         - /var/lib/apt/lists
 
+  - name: "[HACK] Fix for metainfo generator"
+    type: shell
+    body:
+      command: |
+        mkdir -p /var/cache/apt/archives/partial
+        mkdir -p /var/lib/apt/lists/partial
+
   - name: Cleanup /run/user
     type: remove
     body:
