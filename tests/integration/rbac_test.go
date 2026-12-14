@@ -67,6 +67,7 @@ var protectedCommands = []commandRBACCase{
 	{[]string{"", "infra", "image", "list"}, "infra/image", "list"},
 	{[]string{"", "infra", "image", "remove", "myimage"}, "infra/image/myimage", "delete"},
 	{[]string{"", "infra", "image", "prune"}, "infra/image", "delete"},
+	{[]string{"", "infra", "image", "prune", "--all"}, "infra/image", "delete"},
 }
 
 // rbacCtx builds a context that mimics what the SSH session middleware injects.

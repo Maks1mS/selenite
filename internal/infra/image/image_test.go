@@ -100,15 +100,40 @@ func TestRemove(t *testing.T) {
 }
 
 func TestPrune(t *testing.T) {
-	r := mocks.NewMockRunner(t)
-	r.EXPECT().
-		Run(t.Context(), ExecutorBin, []string{"prune", "-f"}, mock.Anything).
-		Return(nil).
-		Once()
+	t.Run("prunes dangling images by default", func(t *testing.T) {
+		r := mocks.NewMockRunner(t)
+		r.EXPECT().
+			Run(t.Context(), ExecutorBin, []string{"prune", "-f"}, mock.Anything).
+			Return(nil).
+			Once()
 
-	var out bytes.Buffer
-	err := newTestImageManager(t, r).Prune(t.Context(), &out)
-	assert.NoError(t, err)
+		var out bytes.Buffer
+		err := newTestImageManager(t, r).Prune(t.Context(), false, &out)
+		assert.NoError(t, err)
+	})
+
+	t.Run("prunes all unused images with all", func(t *testing.T) {
+		r := mocks.NewMockRunner(t)
+		r.EXPECT().
+			Run(t.Context(), ExecutorBin, []string{"prune", "-f", "-a"}, mock.Anything).
+			Return(nil).
+			Once()
+
+		var out bytes.Buffer
+		err := newTestImageManager(t, r).Prune(t.Context(), true, &out)
+		assert.NoError(t, err)
+	})
+
+	t.Run("prune error", func(t *testing.T) {
+		r := mocks.NewMockRunner(t)
+		r.EXPECT().
+			Run(t.Context(), ExecutorBin, []string{"prune", "-f"}, mock.Anything).
+			Return(errors.New("boom")).
+			Once()
+
+		err := newTestImageManager(t, r).Prune(t.Context(), false, io.Discard)
+		assert.ErrorContains(t, err, "image prune")
+	})
 }
 
 func TestNew(t *testing.T) {
