@@ -68,12 +68,15 @@ func (m *imageManager) Remove(ctx context.Context, name string, w io.Writer) err
 	return nil
 }
 
-// Prune removes all unused container images.
-func (m *imageManager) Prune(ctx context.Context, w io.Writer) error {
+func (m *imageManager) Prune(ctx context.Context, all bool, w io.Writer) error {
+	args := []string{"prune", "-f"}
+	if all {
+		args = append(args, "-a")
+	}
 	if err := m.runner.Run(
 		ctx,
 		ExecutorBin,
-		[]string{"prune", "-f"},
+		args,
 		executil.WithCombinedOutput(w),
 	); err != nil {
 		return fmt.Errorf("image prune: %w", err)

@@ -79,11 +79,18 @@ func imageRemoveCommand() *cli.Command {
 
 func imagePruneCommand() *cli.Command {
 	return &cli.Command{
-		Name:   "prune",
-		Usage:  "Remove all unused images",
+		Name:  "prune",
+		Usage: "Removes dangling or unused images",
+		Flags: []cli.Flag{
+			&cli.BoolFlag{
+				Name:    "all",
+				Aliases: []string{"a"},
+				Usage:   "Remove all images not used by a container",
+			},
+		},
 		Before: requirePermission("infra/image", access.DeleteVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
-			return image.New().Prune(ctx, c.Writer)
+			return image.New().Prune(ctx, c.Bool("all"), c.Writer)
 		},
 	}
 }
