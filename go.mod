@@ -29,7 +29,7 @@ require (
 	github.com/urfave/cli-docs/v3 v3.2.0
 	github.com/urfave/cli/v3 v3.15.2
 	go.alt-gnome.ru/x/runner v0.0.0-20260822214201-9ca586100292
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/sys v0.51.0
 )
 
