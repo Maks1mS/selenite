@@ -30,7 +30,7 @@ Selenite — иммутабельная серверная операционн�
 
 ### Документация
 
-См. [документацию](https://seleniteos.ru/guide/intro) на сайте Selenite.
+См. [документацию](https://seleniteos.ru/next/guide/intro) на сайте Selenite.
 
 ## Лицензия
 

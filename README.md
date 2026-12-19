@@ -30,7 +30,7 @@ For more details, visit [seleniteos.ru](https://seleniteos.ru).
 
 ### Documentation
 
-See the [documentation](https://seleniteos.ru/guide/intro) on the Selenite website.
+See the [documentation](https://seleniteos.ru/next/guide/intro) on the Selenite website.
 
 ## License
 
