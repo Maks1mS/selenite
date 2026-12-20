@@ -132,34 +132,23 @@ func applyState(data []byte) error {
 		return fmt.Errorf("write desired: %w", err)
 	}
 
-	var stderr bytes.Buffer
 	err := executil.ExecRunner{}.
 		Run(context.Background(),
 			nmstateBin,
 			[]string{"apply", nmstateApplyFile},
 			executil.WithStdout(os.Stdout),
-			executil.WithStderr(&stderr),
 		)
 	if err != nil {
-		return fmt.Errorf("nmstatectl apply: %w: %s", err, stderr.String())
+		return fmt.Errorf("nmstatectl apply: %w", err)
 	}
 
 	return nil
 }
 
 func runCapture(name string, args []string, stdout io.Writer) error {
-	var stderr bytes.Buffer
-
-	err := executil.ExecRunner{}.
-		Run(context.Background(),
-			name,
-			args,
-			executil.WithStdout(stdout),
-			executil.WithStderr(&stderr),
-		)
-	if err != nil {
-		return fmt.Errorf("%w: %s", err, stderr.String())
+	r := executil.ExecRunner{}
+	if err := r.Run(context.Background(), name, args, executil.WithStdout(stdout)); err != nil {
+		return fmt.Errorf("run: %w", err)
 	}
-
 	return nil
 }

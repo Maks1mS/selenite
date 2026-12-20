@@ -57,7 +57,7 @@ func (m *secretsManager) Create(ctx context.Context, name string, r io.Reader, w
 func (m *secretsManager) Rm(ctx context.Context, name string, w io.Writer) error {
 	err := m.run(ctx, w, "rm", name)
 	if err != nil {
-		return fmt.Errorf("list: %w", err)
+		return fmt.Errorf("rm: %w", err)
 	}
 	return nil
 }
