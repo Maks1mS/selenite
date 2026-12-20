@@ -55,15 +55,13 @@ func (a *StorageApplier) runHelper(ctx context.Context, p StorageConfig) error {
 	if err != nil {
 		return fmt.Errorf("marshal mounts: %w", err)
 	}
-	var stderr bytes.Buffer
 	if err := a.r.Run(
 		ctx,
 		storageHelperBin,
 		[]string{"apply"},
 		executil.WithStdin(bytes.NewReader(b)),
-		executil.WithStderr(&stderr),
 	); err != nil {
-		return fmt.Errorf("%w: %s", err, stderr.String())
+		return fmt.Errorf("run: %w", err)
 	}
 	return nil
 }

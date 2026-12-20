@@ -5,14 +5,12 @@
 package compose
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"altlinux.space/alt-atomic/selenite/internal/executil"
 )
@@ -50,9 +48,8 @@ func (m *Manager) run(ctx context.Context, w io.Writer, workDir string, args ...
 }
 
 func (m *Manager) checkStorageMounts(ctx context.Context) error {
-	var buf bytes.Buffer
-	if err := m.runner.Run(ctx, storageHelperBin, []string{"check"}, executil.WithCombinedOutput(&buf)); err != nil {
-		return fmt.Errorf("storage mounts are not ready: %s: %w", strings.TrimSpace(buf.String()), err)
+	if err := m.runner.Run(ctx, storageHelperBin, []string{"check"}); err != nil {
+		return fmt.Errorf("storage mounts are not ready: %w", err)
 	}
 	return nil
 }

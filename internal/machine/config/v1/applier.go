@@ -304,13 +304,10 @@ func (a *SysctlApplier) runSysctlHelper(ctx context.Context, params map[string]s
 	for k, v := range params {
 		fmt.Fprintf(&sb, "%s=%s\n", k, v)
 	}
-	var stderr bytes.Buffer
-	err := a.r.Run(ctx, sysctlHelperBin, []string{},
+	if err := a.r.Run(ctx, sysctlHelperBin, []string{},
 		executil.WithStdin(strings.NewReader(sb.String())),
-		executil.WithStderr(&stderr),
-	)
-	if err != nil {
-		return fmt.Errorf("%w: %s", err, stderr.String())
+	); err != nil {
+		return fmt.Errorf("run: %w", err)
 	}
 	return nil
 }
