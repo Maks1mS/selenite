@@ -95,6 +95,12 @@ func TestHelpDescribesStdinCommands(t *testing.T) {
 	require.Contains(t, out, "ssh <server> infra network inspect <name>")
 }
 
+func TestHelpDescribesVolumeCommands(t *testing.T) {
+	out := runHelp(t, "help", "infra", "volume")
+	require.Contains(t, out, "infra volume — Manage podman volumes")
+	require.Contains(t, out, "List volumes")
+}
+
 func TestHelpDescribesImageCommands(t *testing.T) {
 	out := runHelp(t, "help", "infra", "image")
 	require.Contains(t, out, "infra image — Manage container images")
