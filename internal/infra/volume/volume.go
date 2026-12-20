@@ -28,6 +28,19 @@ func New() *volumeManager {
 	}
 }
 
+func (m *volumeManager) List(ctx context.Context, w io.Writer) error {
+	if err := m.runner.Run(
+		ctx,
+		ExecutorBin,
+		[]string{"ls"},
+		executil.WithCombinedOutput(w),
+	); err != nil {
+		return fmt.Errorf("volume list: %w", err)
+	}
+
+	return nil
+}
+
 func (m *volumeManager) Export(ctx context.Context, name string, w io.Writer) error {
 	enc, err := zstd.NewWriter(w)
 	if err != nil {

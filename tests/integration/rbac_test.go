@@ -53,6 +53,7 @@ var protectedCommands = []commandRBACCase{
 	{[]string{"", "infra", "secret", "remove", "mysecret"}, "infra/secret/mysecret", "delete"},
 	{[]string{"", "infra", "secret", "list"}, "infra/secret", "list"},
 	// volume
+	{[]string{"", "infra", "volume", "list"}, "infra/volume", "list"},
 	{[]string{"", "infra", "volume", "export", "myvolume"}, "infra/volume/myvolume/data", "get"},
 	{[]string{"", "infra", "volume", "import", "myvolume"}, "infra/volume/myvolume/data", "update"},
 	{[]string{"", "infra", "volume", "prune"}, "infra/volume", "delete"},

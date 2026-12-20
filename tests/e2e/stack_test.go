@@ -94,6 +94,12 @@ func TestStack(t *testing.T) {
 		require.NoError(t, err)
 	})
 
+	e2etest.Step(t, "volume list shows imported volume", func(t *testing.T) {
+		out := client.Run(t, "infra volume list")
+		assert.Contains(t, out, "VOLUME NAME")
+		assert.Contains(t, out, "my_test_volume")
+	})
+
 	e2etest.Step(t, "export volume", func(t *testing.T) {
 		volumeData, err := testdataFS.ReadFile("testdata/volume.tar.zst")
 		require.NoError(t, err)

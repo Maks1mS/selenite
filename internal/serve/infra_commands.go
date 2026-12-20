@@ -41,9 +41,22 @@ func volumeCommand() *cli.Command {
 		Name:  "volume",
 		Usage: "Manage podman volumes",
 		Commands: []*cli.Command{
+			volumeListCommand(),
 			volumeExportCommand(),
 			volumeImportCommand(),
 			volumePruneCommand(),
+		},
+	}
+}
+
+func volumeListCommand() *cli.Command {
+	return &cli.Command{
+		Name:    "list",
+		Usage:   "List volumes",
+		Aliases: []string{"ls"},
+		Before:  requirePermission("infra/volume", access.ListVerb),
+		Action: func(ctx context.Context, c *cli.Command) error {
+			return volume.New().List(ctx, c.Writer)
 		},
 	}
 }

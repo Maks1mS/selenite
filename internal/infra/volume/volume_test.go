@@ -7,6 +7,7 @@ package volume
 import (
 	"bytes"
 	"errors"
+	"io"
 	"testing"
 
 	"github.com/klauspost/compress/zstd"
@@ -33,6 +34,31 @@ func zstdPayload(t *testing.T) *bytes.Buffer {
 	require.NoError(t, err)
 	require.NoError(t, enc.Close())
 	return &buf
+}
+
+func TestList(t *testing.T) {
+	t.Run("lists volumes", func(t *testing.T) {
+		r := mocks.NewMockRunner(t)
+		r.EXPECT().
+			Run(t.Context(), ExecutorBin, []string{"ls"}, mock.Anything).
+			Return(nil).
+			Once()
+
+		var out bytes.Buffer
+		err := newTestVolumeManager(t, r).List(t.Context(), &out)
+		assert.NoError(t, err)
+	})
+
+	t.Run("list error", func(t *testing.T) {
+		r := mocks.NewMockRunner(t)
+		r.EXPECT().
+			Run(t.Context(), ExecutorBin, []string{"ls"}, mock.Anything).
+			Return(errors.New("boom")).
+			Once()
+
+		err := newTestVolumeManager(t, r).List(t.Context(), io.Discard)
+		assert.ErrorContains(t, err, "volume list")
+	})
 }
 
 func TestImport(t *testing.T) {
