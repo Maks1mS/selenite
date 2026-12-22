@@ -1,4 +1,4 @@
-## `machine`
+# `machine`
 
 Управление жизненным циклом и конфигурацией машины
 
@@ -6,7 +6,7 @@
 ssh <server> machine <command> [command options]
 ```
 
-### `machine logs`
+## `machine logs`
 
 Показать системные журналы
 
@@ -14,7 +14,7 @@ ssh <server> machine <command> [command options]
 ssh <server> machine logs [<service>] [options]
 ```
 
-#### Параметры
+### Параметры
 
 | Флаг | Описание |
 | --- | --- |
@@ -22,7 +22,7 @@ ssh <server> machine logs [<service>] [options]
 | `--follow`, `-f` | Следить за выводом журнала |
 
 
-### `machine dmesg`
+## `machine dmesg`
 
 Показать сообщения кольцевого буфера ядра
 
@@ -30,7 +30,7 @@ ssh <server> machine logs [<service>] [options]
 ssh <server> machine dmesg [options]
 ```
 
-#### Параметры
+### Параметры
 
 | Флаг | Описание |
 | --- | --- |
@@ -39,7 +39,7 @@ ssh <server> machine dmesg [options]
 | `--follow`, `-w` | Ожидать новые сообщения |
 
 
-### `machine info`
+## `machine info`
 
 Показать сведения о машине
 
@@ -47,7 +47,7 @@ ssh <server> machine dmesg [options]
 ssh <server> machine info
 ```
 
-### `machine reboot`
+## `machine reboot`
 
 Перезагрузить машину
 
@@ -55,7 +55,7 @@ ssh <server> machine info
 ssh <server> machine reboot
 ```
 
-### `machine upgrade`
+## `machine upgrade`
 
 Обновить до последнего образа системы
 
@@ -65,7 +65,7 @@ ssh <server> machine reboot
 ssh <server> machine upgrade
 ```
 
-### `machine rollback`
+## `machine rollback`
 
 Откатиться на предыдущий образ системы
 
@@ -75,7 +75,7 @@ ssh <server> machine upgrade
 ssh <server> machine rollback
 ```
 
-### `machine switch`
+## `machine switch`
 
 Переключиться на другой образ системы
 
@@ -85,7 +85,7 @@ ssh <server> machine rollback
 ssh <server> machine switch <image>
 ```
 
-### `machine config`
+## `machine config`
 
 Управление конфигурацией машины
 
@@ -93,7 +93,7 @@ ssh <server> machine switch <image>
 ssh <server> machine config <command> [command options]
 ```
 
-#### `machine config apply`
+### `machine config apply`
 
 Применить конфигурацию машины из stdin
 
@@ -101,14 +101,14 @@ ssh <server> machine config <command> [command options]
 ssh <server> machine config apply [options]
 ```
 
-##### Параметры
+#### Параметры
 
 | Флаг | Описание |
 | --- | --- |
 | `--reboot` | Перезагрузить после применения конфигурации |
 
 
-#### `machine config patch`
+### `machine config patch`
 
 Изменить конфигурацию машины патчем из stdin
 
@@ -118,14 +118,14 @@ ssh <server> machine config apply [options]
 ssh <server> machine config patch [options]
 ```
 
-##### Параметры
+#### Параметры
 
 | Флаг | Описание |
 | --- | --- |
 | `--reboot` | Перезагрузить после применения патча |
 
 
-#### `machine config show`
+### `machine config show`
 
 Показать текущую конфигурацию машины
 

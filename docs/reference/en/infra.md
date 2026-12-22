@@ -1,4 +1,4 @@
-## `infra`
+# `infra`
 
 Manage secrets, volumes, networks and images
 
@@ -6,7 +6,7 @@ Manage secrets, volumes, networks and images
 ssh <server> infra <command> [command options]
 ```
 
-### `infra secret`
+## `infra secret`
 
 Manage podman secrets
 
@@ -14,7 +14,7 @@ Manage podman secrets
 ssh <server> infra secret <command> [command options]
 ```
 
-#### `infra secret create`
+### `infra secret create`
 
 Create a secret from stdin
 
@@ -22,7 +22,7 @@ Create a secret from stdin
 ssh <server> infra secret create <name>
 ```
 
-#### `infra secret list`
+### `infra secret list`
 
 List secrets
 
@@ -30,7 +30,7 @@ List secrets
 ssh <server> infra secret list
 ```
 
-#### `infra secret remove`
+### `infra secret remove`
 
 Remove a secret
 
@@ -38,7 +38,7 @@ Remove a secret
 ssh <server> infra secret remove <name>
 ```
 
-### `infra volume`
+## `infra volume`
 
 Manage podman volumes
 
@@ -46,7 +46,7 @@ Manage podman volumes
 ssh <server> infra volume <command> [command options]
 ```
 
-#### `infra volume list`
+### `infra volume list`
 
 List volumes
 
@@ -54,7 +54,7 @@ List volumes
 ssh <server> infra volume list
 ```
 
-#### `infra volume export`
+### `infra volume export`
 
 Export a volume to stdout as a zstd stream
 
@@ -62,7 +62,7 @@ Export a volume to stdout as a zstd stream
 ssh <server> infra volume export <name>
 ```
 
-#### `infra volume import`
+### `infra volume import`
 
 Import a volume from a zstd stream on stdin
 
@@ -72,7 +72,7 @@ Creates the volume if it does not exist.
 ssh <server> infra volume import <name>
 ```
 
-#### `infra volume prune`
+### `infra volume prune`
 
 Remove all unused volumes
 
@@ -80,7 +80,7 @@ Remove all unused volumes
 ssh <server> infra volume prune
 ```
 
-### `infra network`
+## `infra network`
 
 Manage podman networks
 
@@ -88,7 +88,7 @@ Manage podman networks
 ssh <server> infra network <command> [command options]
 ```
 
-#### `infra network list`
+### `infra network list`
 
 List networks
 
@@ -96,7 +96,7 @@ List networks
 ssh <server> infra network list
 ```
 
-#### `infra network create`
+### `infra network create`
 
 Create a network
 
@@ -104,7 +104,7 @@ Create a network
 ssh <server> infra network create <name> [options]
 ```
 
-##### Options
+#### Options
 
 | Flag | Description |
 | --- | --- |
@@ -115,7 +115,7 @@ ssh <server> infra network create <name> [options]
 | `--ipv6` | Enable IPv6 networking |
 
 
-#### `infra network remove`
+### `infra network remove`
 
 Remove a network
 
@@ -123,7 +123,7 @@ Remove a network
 ssh <server> infra network remove <name>
 ```
 
-#### `infra network inspect`
+### `infra network inspect`
 
 Inspect a network
 
@@ -131,7 +131,7 @@ Inspect a network
 ssh <server> infra network inspect <name>
 ```
 
-#### `infra network prune`
+### `infra network prune`
 
 Remove all unused networks
 
@@ -139,7 +139,7 @@ Remove all unused networks
 ssh <server> infra network prune
 ```
 
-### `infra image`
+## `infra image`
 
 Manage container images
 
@@ -147,7 +147,7 @@ Manage container images
 ssh <server> infra image <command> [command options]
 ```
 
-#### `infra image load`
+### `infra image load`
 
 Load a container image from an image archive on stdin
 
@@ -157,7 +157,7 @@ Reads an image archive produced by 'docker save' or 'podman save' (gzip-compress
 ssh <server> infra image load
 ```
 
-#### `infra image list`
+### `infra image list`
 
 List container images
 
@@ -165,7 +165,7 @@ List container images
 ssh <server> infra image list
 ```
 
-#### `infra image remove`
+### `infra image remove`
 
 Remove a container image
 
@@ -173,7 +173,7 @@ Remove a container image
 ssh <server> infra image remove <name>
 ```
 
-#### `infra image prune`
+### `infra image prune`
 
 Removes dangling or unused images
 
@@ -181,7 +181,7 @@ Removes dangling or unused images
 ssh <server> infra image prune [options]
 ```
 
-##### Options
+#### Options
 
 | Flag | Description |
 | --- | --- |
