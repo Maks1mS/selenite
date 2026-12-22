@@ -1,4 +1,4 @@
-## `provision`
+# `provision`
 
 Provision the machine on first boot
 

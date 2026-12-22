@@ -1,4 +1,4 @@
-## `infra`
+# `infra`
 
 Управление секретами, томами, сетями и образами
 
@@ -6,7 +6,7 @@
 ssh <server> infra <command> [command options]
 ```
 
-### `infra secret`
+## `infra secret`
 
 Управление секретами podman
 
@@ -14,7 +14,7 @@ ssh <server> infra <command> [command options]
 ssh <server> infra secret <command> [command options]
 ```
 
-#### `infra secret create`
+### `infra secret create`
 
 Создать секрет из stdin
 
@@ -22,7 +22,7 @@ ssh <server> infra secret <command> [command options]
 ssh <server> infra secret create <name>
 ```
 
-#### `infra secret list`
+### `infra secret list`
 
 Показать секреты
 
@@ -30,7 +30,7 @@ ssh <server> infra secret create <name>
 ssh <server> infra secret list
 ```
 
-#### `infra secret remove`
+### `infra secret remove`
 
 Удалить секрет
 
@@ -38,7 +38,7 @@ ssh <server> infra secret list
 ssh <server> infra secret remove <name>
 ```
 
-### `infra volume`
+## `infra volume`
 
 Управление томами podman
 
@@ -46,7 +46,7 @@ ssh <server> infra secret remove <name>
 ssh <server> infra volume <command> [command options]
 ```
 
-#### `infra volume list`
+### `infra volume list`
 
 Показать тома
 
@@ -54,7 +54,7 @@ ssh <server> infra volume <command> [command options]
 ssh <server> infra volume list
 ```
 
-#### `infra volume export`
+### `infra volume export`
 
 Экспортировать том в stdout потоком zstd
 
@@ -62,7 +62,7 @@ ssh <server> infra volume list
 ssh <server> infra volume export <name>
 ```
 
-#### `infra volume import`
+### `infra volume import`
 
 Импортировать том из потока zstd в stdin
 
@@ -72,7 +72,7 @@ ssh <server> infra volume export <name>
 ssh <server> infra volume import <name>
 ```
 
-#### `infra volume prune`
+### `infra volume prune`
 
 Удалить все неиспользуемые тома
 
@@ -80,7 +80,7 @@ ssh <server> infra volume import <name>
 ssh <server> infra volume prune
 ```
 
-### `infra network`
+## `infra network`
 
 Управление сетями podman
 
@@ -88,7 +88,7 @@ ssh <server> infra volume prune
 ssh <server> infra network <command> [command options]
 ```
 
-#### `infra network list`
+### `infra network list`
 
 Показать сети
 
@@ -96,7 +96,7 @@ ssh <server> infra network <command> [command options]
 ssh <server> infra network list
 ```
 
-#### `infra network create`
+### `infra network create`
 
 Создать сеть
 
@@ -104,7 +104,7 @@ ssh <server> infra network list
 ssh <server> infra network create <name> [options]
 ```
 
-##### Параметры
+#### Параметры
 
 | Флаг | Описание |
 | --- | --- |
@@ -115,7 +115,7 @@ ssh <server> infra network create <name> [options]
 | `--ipv6` | Включить поддержку IPv6 |
 
 
-#### `infra network remove`
+### `infra network remove`
 
 Удалить сеть
 
@@ -123,7 +123,7 @@ ssh <server> infra network create <name> [options]
 ssh <server> infra network remove <name>
 ```
 
-#### `infra network inspect`
+### `infra network inspect`
 
 Показать подробности о сети
 
@@ -131,7 +131,7 @@ ssh <server> infra network remove <name>
 ssh <server> infra network inspect <name>
 ```
 
-#### `infra network prune`
+### `infra network prune`
 
 Удалить все неиспользуемые сети
 
@@ -139,7 +139,7 @@ ssh <server> infra network inspect <name>
 ssh <server> infra network prune
 ```
 
-### `infra image`
+## `infra image`
 
 Управление образами контейнеров
 
@@ -147,7 +147,7 @@ ssh <server> infra network prune
 ssh <server> infra image <command> [command options]
 ```
 
-#### `infra image load`
+### `infra image load`
 
 Загрузить образ контейнера из архива образа в stdin
 
@@ -157,7 +157,7 @@ ssh <server> infra image <command> [command options]
 ssh <server> infra image load
 ```
 
-#### `infra image list`
+### `infra image list`
 
 Показать образы контейнеров
 
@@ -165,7 +165,7 @@ ssh <server> infra image load
 ssh <server> infra image list
 ```
 
-#### `infra image remove`
+### `infra image remove`
 
 Удалить образ контейнера
 
@@ -173,7 +173,7 @@ ssh <server> infra image list
 ssh <server> infra image remove <name>
 ```
 
-#### `infra image prune`
+### `infra image prune`
 
 Удаляет висячие или неиспользуемые образы
 
@@ -181,7 +181,7 @@ ssh <server> infra image remove <name>
 ssh <server> infra image prune [options]
 ```
 
-##### Параметры
+#### Параметры
 
 | Флаг | Описание |
 | --- | --- |

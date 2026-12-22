@@ -1,4 +1,4 @@
-## `stack`
+# `stack`
 
 Управление стеками compose
 
@@ -6,7 +6,7 @@
 ssh <server> stack <command> [command options]
 ```
 
-### `stack deploy`
+## `stack deploy`
 
 Создать или обновить стек из stdin (compose.yml)
 
@@ -16,7 +16,7 @@ ssh <server> stack <command> [command options]
 ssh <server> stack deploy <name>
 ```
 
-### `stack list`
+## `stack list`
 
 Показать все стеки
 
@@ -24,7 +24,7 @@ ssh <server> stack deploy <name>
 ssh <server> stack list
 ```
 
-### `stack up`
+## `stack up`
 
 Запустить стек
 
@@ -32,7 +32,7 @@ ssh <server> stack list
 ssh <server> stack up <name>
 ```
 
-### `stack down`
+## `stack down`
 
 Остановить стек
 
@@ -40,7 +40,7 @@ ssh <server> stack up <name>
 ssh <server> stack down <name>
 ```
 
-### `stack remove`
+## `stack remove`
 
 Удалить стек
 
@@ -48,7 +48,7 @@ ssh <server> stack down <name>
 ssh <server> stack remove <name>
 ```
 
-### `stack ps`
+## `stack ps`
 
 Показать состояние контейнеров стека
 
@@ -56,7 +56,7 @@ ssh <server> stack remove <name>
 ssh <server> stack ps <name>
 ```
 
-### `stack logs`
+## `stack logs`
 
 Показать журналы стека
 
@@ -64,7 +64,7 @@ ssh <server> stack ps <name>
 ssh <server> stack logs <name> [service] [options]
 ```
 
-#### Параметры
+### Параметры
 
 | Флаг | Описание |
 | --- | --- |

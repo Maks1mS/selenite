@@ -68,7 +68,7 @@ func renderPages(tr *i18n.Translator, app *cli.Command) []page {
 	pages := []page{{"index.md", renderIndex(tr, app)}}
 	for _, cmd := range commands(app) {
 		var sb strings.Builder
-		renderCommand(tr, &sb, cmd, cmd.Name, 1)
+		renderCommand(tr, &sb, cmd, cmd.Name, 0)
 		pages = append(pages, page{cmd.Name + ".md", sb.String()})
 	}
 	return pages

@@ -1,4 +1,4 @@
-## `debug`
+# `debug`
 
 Start a privileged debug container
 
