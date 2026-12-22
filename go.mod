@@ -1,6 +1,6 @@
 module altlinux.space/alt-atomic/selenite
 
-go 1.26.8
+go 1.27
 
 toolchain go1.27.5
 
@@ -21,6 +21,7 @@ require (
 	github.com/gofrs/flock v0.13.2
 	github.com/hashicorp/golang-lru/v2 v2.0.7
 	github.com/klauspost/compress v1.21.0
+	github.com/leonelquinteros/gotext v1.8.0
 	github.com/otiai10/copy v1.14.1
 	github.com/samber/mo v1.17.0
 	github.com/shirou/gopsutil/v4 v4.26.11
@@ -32,8 +33,6 @@ require (
 	golang.org/x/crypto v0.62.0
 	golang.org/x/sys v0.51.0
 )
-
-replace charm.land/huh/v2 => altlinux.space/alt-atomic/charmbracelet-huh/v2 v2.0.4-0.20260831141528-558e59afab4c
 
 require (
 	github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be // indirect
@@ -82,6 +81,12 @@ require (
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/exp v0.0.0-20260908205506-85c1c2202aba // indirect
+	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 )
+
+replace charm.land/huh/v2 => altlinux.space/alt-atomic/charmbracelet-huh/v2 v2.0.4-0.20260831141528-558e59afab4c
+
+tool github.com/leonelquinteros/gotext/cli/xgotext

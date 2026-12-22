@@ -6,69 +6,74 @@ package serve
 
 import (
 	"context"
-	"fmt"
+	"errors"
 
 	"github.com/urfave/cli/v3"
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
+	"altlinux.space/alt-atomic/selenite/internal/i18n"
 	"altlinux.space/alt-atomic/selenite/internal/infra/volume"
 )
 
-func infraCommand() *cli.Command {
+func infraCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "infra",
-		Usage: "Manage secrets, volumes, networks and images",
+		Usage: tr.Get("Manage secrets, volumes, networks and images"),
 		Commands: []*cli.Command{
-			secretCommand(),
-			volumeCommand(),
-			networkCommand(),
-			imageCommand(),
+			secretCommand(tr),
+			volumeCommand(tr),
+			networkCommand(tr),
+			imageCommand(tr),
 		},
 	}
 }
 
-var errVolumeNameRequired = fmt.Errorf("volume name required")
-
-func requireVolumeName(ctx context.Context, c *cli.Command) (context.Context, error) {
-	if c.NArg() == 0 {
-		return ctx, errVolumeNameRequired
-	}
-	return ctx, nil
+func errVolumeNameRequired(tr *i18n.Translator) error {
+	return errors.New(tr.Get("volume name required"))
 }
 
-func volumeCommand() *cli.Command {
+func requireVolumeName(tr *i18n.Translator) cli.BeforeFunc {
+	return func(ctx context.Context, c *cli.Command) (context.Context, error) {
+		if c.NArg() == 0 {
+			return ctx, errVolumeNameRequired(tr)
+		}
+		return ctx, nil
+	}
+}
+
+func volumeCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "volume",
-		Usage: "Manage podman volumes",
+		Usage: tr.Get("Manage podman volumes"),
 		Commands: []*cli.Command{
-			volumeListCommand(),
-			volumeExportCommand(),
-			volumeImportCommand(),
-			volumePruneCommand(),
+			volumeListCommand(tr),
+			volumeExportCommand(tr),
+			volumeImportCommand(tr),
+			volumePruneCommand(tr),
 		},
 	}
 }
 
-func volumeListCommand() *cli.Command {
+func volumeListCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:    "list",
-		Usage:   "List volumes",
+		Usage:   tr.Get("List volumes"),
 		Aliases: []string{"ls"},
-		Before:  requirePermission("infra/volume", access.ListVerb),
+		Before:  requirePermission(tr, "infra/volume", access.ListVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return volume.New().List(ctx, c.Writer)
 		},
 	}
 }
 
-func volumeExportCommand() *cli.Command {
+func volumeExportCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "export",
-		Usage:     "Export a volume to stdout as a zstd stream",
+		Usage:     tr.Get("Export a volume to stdout as a zstd stream"),
 		ArgsUsage: "<name>",
 		Before: beforeChecks(
-			requireVolumeName,
-			requirePermission("infra/volume/{0}/data", access.GetVerb),
+			requireVolumeName(tr),
+			requirePermission(tr, "infra/volume/{0}/data", access.GetVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return volume.New().Export(ctx, c.Args().First(), c.Writer)
@@ -76,15 +81,15 @@ func volumeExportCommand() *cli.Command {
 	}
 }
 
-func volumeImportCommand() *cli.Command {
+func volumeImportCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:        "import",
-		Usage:       "Import a volume from a zstd stream on stdin",
+		Usage:       tr.Get("Import a volume from a zstd stream on stdin"),
 		ArgsUsage:   "<name>",
-		Description: "Creates the volume if it does not exist.",
+		Description: tr.Get("Creates the volume if it does not exist."),
 		Before: beforeChecks(
-			requireVolumeName,
-			requirePermission("infra/volume/{0}/data", access.UpdateVerb),
+			requireVolumeName(tr),
+			requirePermission(tr, "infra/volume/{0}/data", access.UpdateVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return volume.New().Import(ctx, c.Args().First(), c.Reader)
@@ -92,12 +97,12 @@ func volumeImportCommand() *cli.Command {
 	}
 }
 
-func volumePruneCommand() *cli.Command {
+func volumePruneCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "prune",
-		Usage: "Remove all unused volumes",
+		Usage: tr.Get("Remove all unused volumes"),
 		Before: beforeChecks(
-			requirePermission("infra/volume", access.DeleteVerb),
+			requirePermission(tr, "infra/volume", access.DeleteVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return volume.New().Prune(ctx, c.Writer)

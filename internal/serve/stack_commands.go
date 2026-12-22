@@ -6,26 +6,28 @@ package serve
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/urfave/cli/v3"
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
 	"altlinux.space/alt-atomic/selenite/internal/compose"
+	"altlinux.space/alt-atomic/selenite/internal/i18n"
 )
 
-func stackCommand() *cli.Command {
+func stackCommand(tr *i18n.Translator) *cli.Command {
 	cmd := &cli.Command{
 		Name:  "stack",
-		Usage: "Manage compose stacks",
+		Usage: tr.Get("Manage compose stacks"),
 		Commands: []*cli.Command{
-			stackDeployCommand(),
-			stackListCommand(),
-			stackUpCommand(),
-			stackDownCommand(),
-			stackRemoveCommand(),
-			stackPsCommand(),
-			stackLogsCommand(),
+			stackDeployCommand(tr),
+			stackListCommand(tr),
+			stackUpCommand(tr),
+			stackDownCommand(tr),
+			stackRemoveCommand(tr),
+			stackPsCommand(tr),
+			stackLogsCommand(tr),
 		},
 	}
 	return cmd
@@ -33,25 +35,29 @@ func stackCommand() *cli.Command {
 
 const stackNamePlaceholder = "<name>"
 
-var errStackNameRequired = fmt.Errorf("stack name required")
-
-func requireStackName(ctx context.Context, c *cli.Command) (context.Context, error) {
-	if c.NArg() == 0 {
-		return ctx, errStackNameRequired
-	}
-	return ctx, nil
+func errStackNameRequired(tr *i18n.Translator) error {
+	return errors.New(tr.Get("stack name required"))
 }
 
-func stackDeployCommand() *cli.Command {
+func requireStackName(tr *i18n.Translator) cli.BeforeFunc {
+	return func(ctx context.Context, c *cli.Command) (context.Context, error) {
+		if c.NArg() == 0 {
+			return ctx, errStackNameRequired(tr)
+		}
+		return ctx, nil
+	}
+}
+
+func stackDeployCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "deploy",
-		Usage:     "Create or update a stack from stdin (compose.yml)",
+		Usage:     tr.Get("Create or update a stack from stdin (compose.yml)"),
 		ArgsUsage: stackNamePlaceholder,
-		Description: "Writes the compose.yml read from stdin and brings the stack up. " +
-			"If the stack already exists, it is updated in place.",
+		Description: tr.Get("Writes the compose.yml read from stdin and brings the stack up. " +
+			"If the stack already exists, it is updated in place."),
 		Before: beforeChecks(
-			requireStackName,
-			requirePermission("stack/{0}", access.CreateVerb),
+			requireStackName(tr),
+			requirePermission(tr, "stack/{0}", access.CreateVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return compose.NewManager().Deploy(ctx, c.Args().First(), c.Reader, c.Writer)
@@ -59,18 +65,18 @@ func stackDeployCommand() *cli.Command {
 	}
 }
 
-func stackListCommand() *cli.Command {
+func stackListCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:   "list",
-		Usage:  "List all stacks",
-		Before: requirePermission("stack", access.ListVerb),
+		Usage:  tr.Get("List all stacks"),
+		Before: requirePermission(tr, "stack", access.ListVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			names, err := compose.NewManager().List()
 			if err != nil {
-				return fmt.Errorf("failed to list stacks: %w", err)
+				return fmt.Errorf("%s: %w", tr.Get("failed to list stacks"), err)
 			}
 			if len(names) == 0 {
-				_, _ = fmt.Fprintln(c.Writer, "no stacks deployed")
+				_, _ = fmt.Fprintln(c.Writer, tr.Get("no stacks deployed"))
 				return nil
 			}
 			for _, name := range names {
@@ -81,50 +87,50 @@ func stackListCommand() *cli.Command {
 	}
 }
 
-func stackUpCommand() *cli.Command {
+func stackUpCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "up",
-		Usage:     "Start a stack",
+		Usage:     tr.Get("Start a stack"),
 		ArgsUsage: stackNamePlaceholder,
 		Before: beforeChecks(
-			requireStackName,
-			requirePermission("stack/{0}", access.UpdateVerb),
+			requireStackName(tr),
+			requirePermission(tr, "stack/{0}", access.UpdateVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			if c.NArg() == 0 {
-				return errStackNameRequired
+				return errStackNameRequired(tr)
 			}
 			return compose.NewManager().Up(ctx, c.Args().First(), c.Writer)
 		},
 	}
 }
 
-func stackDownCommand() *cli.Command {
+func stackDownCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "down",
-		Usage:     "Stop a stack",
+		Usage:     tr.Get("Stop a stack"),
 		ArgsUsage: stackNamePlaceholder,
 		Before: beforeChecks(
-			requireStackName,
-			requirePermission("stack/{0}", access.UpdateVerb),
+			requireStackName(tr),
+			requirePermission(tr, "stack/{0}", access.UpdateVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			if c.NArg() == 0 {
-				return errStackNameRequired
+				return errStackNameRequired(tr)
 			}
 			return compose.NewManager().Down(ctx, c.Args().First(), c.Writer)
 		},
 	}
 }
 
-func stackRemoveCommand() *cli.Command {
+func stackRemoveCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "remove",
-		Usage:     "Remove a stack",
+		Usage:     tr.Get("Remove a stack"),
 		ArgsUsage: stackNamePlaceholder,
 		Before: beforeChecks(
-			requireStackName,
-			requirePermission("stack/{0}", access.DeleteVerb),
+			requireStackName(tr),
+			requirePermission(tr, "stack/{0}", access.DeleteVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return compose.NewManager().Remove(ctx, c.Args().First(), c.Writer)
@@ -132,14 +138,14 @@ func stackRemoveCommand() *cli.Command {
 	}
 }
 
-func stackPsCommand() *cli.Command {
+func stackPsCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "ps",
-		Usage:     "Show stack container status",
+		Usage:     tr.Get("Show stack container status"),
 		ArgsUsage: stackNamePlaceholder,
 		Before: beforeChecks(
-			requireStackName,
-			requirePermission("stack/{0}", access.GetVerb),
+			requireStackName(tr),
+			requirePermission(tr, "stack/{0}", access.GetVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return compose.NewManager().Ps(ctx, c.Args().First(), c.Writer)
@@ -147,20 +153,20 @@ func stackPsCommand() *cli.Command {
 	}
 }
 
-func stackLogsCommand() *cli.Command {
+func stackLogsCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "logs",
-		Usage:     "Show stack logs",
+		Usage:     tr.Get("Show stack logs"),
 		ArgsUsage: fmt.Sprintf("%s [service]", stackNamePlaceholder),
 		Before: beforeChecks(
-			requireStackName,
-			requirePermission("stack/{0}", access.GetVerb),
+			requireStackName(tr),
+			requirePermission(tr, "stack/{0}", access.GetVerb),
 		),
 		Flags: []cli.Flag{
 			&cli.BoolFlag{
 				Name:    "follow",
 				Aliases: []string{"f"},
-				Usage:   "Follow log output",
+				Usage:   tr.Get("Follow log output"),
 			},
 		},
 		Action: func(ctx context.Context, c *cli.Command) error {

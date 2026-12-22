@@ -29,7 +29,7 @@ func makeRBACCtx(t *testing.T, cfg v1.AccessConfig) context.Context {
 }
 
 func TestCheckPermissionNilEnforcer(t *testing.T) {
-	err := checkPermission(context.Background(), "machine/reboot", access.InvokeVerb)
+	err := checkPermission(context.Background(), testTranslator, "machine/reboot", access.InvokeVerb)
 	require.NoError(t, err)
 }
 
@@ -43,7 +43,7 @@ func TestCheckPermissionAllowed(t *testing.T) {
 	}
 	ctx := makeRBACCtx(t, cfg)
 
-	require.NoError(t, checkPermission(ctx, "machine/info", access.GetVerb))
+	require.NoError(t, checkPermission(ctx, testTranslator, "machine/info", access.GetVerb))
 }
 
 func TestCheckPermissionDenied(t *testing.T) {
@@ -52,7 +52,7 @@ func TestCheckPermissionDenied(t *testing.T) {
 	}
 	ctx := makeRBACCtx(t, cfg)
 
-	err := checkPermission(ctx, "machine/info", access.GetVerb)
+	err := checkPermission(ctx, testTranslator, "machine/info", access.GetVerb)
 	require.ErrorContains(t, err, "permission denied:")
 }
 
@@ -63,7 +63,7 @@ func TestRequirePermission(t *testing.T) {
 			Commands: []*cli.Command{
 				{
 					Name:   "machine-info",
-					Before: requirePermission("machine/info", access.GetVerb),
+					Before: requirePermission(testTranslator, "machine/info", access.GetVerb),
 					Action: func(_ context.Context, _ *cli.Command) error { return nil },
 				},
 			},
@@ -98,7 +98,7 @@ func TestRequirePermissionForArg(t *testing.T) {
 			Commands: []*cli.Command{
 				{
 					Name:   "deploy",
-					Before: requirePermission("stack/{0}", access.CreateVerb),
+					Before: requirePermission(testTranslator, "stack/{0}", access.CreateVerb),
 					Action: func(_ context.Context, _ *cli.Command) error { return nil },
 				},
 			},

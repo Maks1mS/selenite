@@ -6,80 +6,85 @@ package serve
 
 import (
 	"context"
-	"fmt"
+	"errors"
 
 	"github.com/urfave/cli/v3"
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
+	"altlinux.space/alt-atomic/selenite/internal/i18n"
 	"altlinux.space/alt-atomic/selenite/internal/infra/network"
 )
 
-var errNetworkNameRequired = fmt.Errorf("network name required")
-
-func requireNetworkName(ctx context.Context, c *cli.Command) (context.Context, error) {
-	if c.NArg() == 0 {
-		return ctx, errNetworkNameRequired
-	}
-	return ctx, nil
+func errNetworkNameRequired(tr *i18n.Translator) error {
+	return errors.New(tr.Get("network name required"))
 }
 
-func networkCommand() *cli.Command {
+func requireNetworkName(tr *i18n.Translator) cli.BeforeFunc {
+	return func(ctx context.Context, c *cli.Command) (context.Context, error) {
+		if c.NArg() == 0 {
+			return ctx, errNetworkNameRequired(tr)
+		}
+		return ctx, nil
+	}
+}
+
+func networkCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "network",
-		Usage: "Manage podman networks",
+		Usage: tr.Get("Manage podman networks"),
 		Commands: []*cli.Command{
-			networkListCommand(),
-			networkCreateCommand(),
-			networkRemoveCommand(),
-			networkInspectCommand(),
-			networkPruneCommand(),
+			networkListCommand(tr),
+			networkCreateCommand(tr),
+			networkRemoveCommand(tr),
+			networkInspectCommand(tr),
+			networkPruneCommand(tr),
 		},
 	}
 }
 
-func networkListCommand() *cli.Command {
+func networkListCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:    "list",
-		Usage:   "List networks",
+		Usage:   tr.Get("List networks"),
 		Aliases: []string{"ls"},
-		Before:  requirePermission("infra/network", access.ListVerb),
+		Before:  requirePermission(tr, "infra/network", access.ListVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return network.New().List(ctx, c.Writer)
 		},
 	}
 }
 
-func networkCreateCommand() *cli.Command {
+func networkCreateCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "create",
-		Usage:     "Create a network",
+		Usage:     tr.Get("Create a network"),
 		ArgsUsage: "<name>",
 		Flags: []cli.Flag{
 			&cli.StringFlag{
 				Name:    "driver",
 				Aliases: []string{"d"},
-				Usage:   "Driver to manage the network",
+				Usage:   tr.Get("Driver to manage the network"),
 			},
 			&cli.StringFlag{
 				Name:  "subnet",
-				Usage: "Subnet in CIDR format",
+				Usage: tr.Get("Subnet in CIDR format"),
 			},
 			&cli.StringFlag{
 				Name:  "gateway",
-				Usage: "Gateway for the subnet",
+				Usage: tr.Get("Gateway for the subnet"),
 			},
 			&cli.BoolFlag{
 				Name:  "internal",
-				Usage: "Restrict external access from this network",
+				Usage: tr.Get("Restrict external access from this network"),
 			},
 			&cli.BoolFlag{
 				Name:  "ipv6",
-				Usage: "Enable IPv6 networking",
+				Usage: tr.Get("Enable IPv6 networking"),
 			},
 		},
 		Before: beforeChecks(
-			requireNetworkName,
-			requirePermission("infra/network/{0}", access.CreateVerb),
+			requireNetworkName(tr),
+			requirePermission(tr, "infra/network/{0}", access.CreateVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			opts := network.CreateOptions{
@@ -94,49 +99,49 @@ func networkCreateCommand() *cli.Command {
 	}
 }
 
-func networkRemoveCommand() *cli.Command {
+func networkRemoveCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "remove",
-		Usage:     "Remove a network",
+		Usage:     tr.Get("Remove a network"),
 		ArgsUsage: "<name>",
 		Aliases:   []string{"rm"},
 		Before: beforeChecks(
-			requireNetworkName,
-			requirePermission("infra/network/{0}", access.DeleteVerb),
+			requireNetworkName(tr),
+			requirePermission(tr, "infra/network/{0}", access.DeleteVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			if c.NArg() == 0 {
-				return errNetworkNameRequired
+				return errNetworkNameRequired(tr)
 			}
 			return network.New().Rm(ctx, c.Args().First(), c.Writer)
 		},
 	}
 }
 
-func networkInspectCommand() *cli.Command {
+func networkInspectCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "inspect",
-		Usage:     "Inspect a network",
+		Usage:     tr.Get("Inspect a network"),
 		ArgsUsage: "<name>",
 		Before: beforeChecks(
-			requireNetworkName,
-			requirePermission("infra/network/{0}", access.GetVerb),
+			requireNetworkName(tr),
+			requirePermission(tr, "infra/network/{0}", access.GetVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			if c.NArg() == 0 {
-				return errNetworkNameRequired
+				return errNetworkNameRequired(tr)
 			}
 			return network.New().Inspect(ctx, c.Args().First(), c.Writer)
 		},
 	}
 }
 
-func networkPruneCommand() *cli.Command {
+func networkPruneCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "prune",
-		Usage: "Remove all unused networks",
+		Usage: tr.Get("Remove all unused networks"),
 		Before: beforeChecks(
-			requirePermission("infra/network", access.DeleteVerb),
+			requirePermission(tr, "infra/network", access.DeleteVerb),
 		),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return network.New().Prune(ctx, c.Writer)

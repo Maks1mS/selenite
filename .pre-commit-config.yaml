@@ -27,6 +27,11 @@ repos:
         entry: task license-check
         language: system
         pass_filenames: false
+      - id: docs-check
+        name: Run docs-check
+        entry: task docs-check
+        language: system
+        pass_filenames: false
       - id: test-unit
         name: Run test-unit
         entry: task test-unit
