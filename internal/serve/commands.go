@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"regexp"
 	"strconv"
 
@@ -20,6 +21,7 @@ import (
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
 	"altlinux.space/alt-atomic/selenite/internal/debug"
+	"altlinux.space/alt-atomic/selenite/internal/i18n"
 	"altlinux.space/alt-atomic/selenite/internal/machine"
 )
 
@@ -40,43 +42,61 @@ func WithRBACSession(ctx context.Context, enforcer *casbin.Enforcer, username st
 	return ctx
 }
 
-const helpTemplate = `Selenite is an immutable server OS built around podman compose stacks.
+func sessionTranslator(sess ssh.Session) *i18n.Translator {
+	if sess != nil {
+		return i18n.FromEnviron(sess.Environ())
+	}
+	return i18n.FromEnviron(os.Environ())
+}
 
-USAGE:
+func helpTemplate(tr *i18n.Translator) string {
+	return fmt.Sprintf(`%s
+
+%s
    ssh <server> [command [options]]
 
-COMMANDS:{{range .VisibleCommands}}
+%s{{range .VisibleCommands}}
    {{$s := join .Names ", "}}{{$s}}{{"\t"}}{{.Usage}}{{end}}
 
-Run 'ssh <server> help <command>' for more information about a command.
-`
+%s
+`,
+		tr.Get("Selenite is an immutable server OS built around podman compose stacks."),
+		tr.Get("USAGE:"),
+		tr.Get("COMMANDS:"),
+		tr.Get("Run 'ssh <server> help <command>' for more information about a command."),
+	)
+}
 
-func subCmdHelpTemplate(path string) string {
-	return path + `{{if .Usage}} — {{.Usage}}{{end}}{{if .Description}}
+func subCmdHelpTemplate(tr *i18n.Translator, path string) string {
+	return path + fmt.Sprintf(`{{if .Usage}} — {{.Usage}}{{end}}{{if .Description}}
 
 {{wrap .Description 0}}{{end}}
 
-USAGE:
-   ssh <server> ` + path + `{{if .VisibleCommands}} <command> [command options]{{end}}{{if .ArgsUsage}} {{.ArgsUsage}}{{end}}{{if .VisibleFlags}} [options]{{end}}
+%s
+   ssh <server> `+path+`{{if .VisibleCommands}} <command> [command options]{{end}}{{if .ArgsUsage}} {{.ArgsUsage}}{{end}}{{if .VisibleFlags}} [options]{{end}}
 {{- if .VisibleCommands}}
 
-COMMANDS:{{range .VisibleCommands}}
+%s{{range .VisibleCommands}}
    {{$s := join .Names ", "}}{{$s}}{{"\t"}}{{.Usage}}{{end}}
 {{- end}}
 {{- if .VisibleFlags}}
 
-OPTIONS:{{range .VisibleFlags}}
+%s{{range .VisibleFlags}}
    {{wrap .String 6}}{{end}}
 {{- end}}
-`
+`,
+		tr.Get("USAGE:"),
+		tr.Get("COMMANDS:"),
+		tr.Get("OPTIONS:"),
+	)
 }
 
 // helpCommand returns the help command used instead of the built-in cli help.
-func helpCommand() *cli.Command {
+func helpCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "help",
 		Aliases:   []string{"h"},
-		Usage:     "Show help for a command",
+		Usage:     tr.Get("Show help for a command"),
 		ArgsUsage: "[command ...]",
 		HideHelp:  true,
 		Action: func(ctx context.Context, c *cli.Command) error {
@@ -100,17 +120,18 @@ func helpCommand() *cli.Command {
 }
 
 func AppCmd(sess ssh.Session) *cli.Command {
+	tr := sessionTranslator(sess)
 	root := &cli.Command{
 		Name:                          "Selenite",
 		UsageText:                     "ssh <server> [command [options]]",
-		Usage:                         "Immutable server OS for managing podman compose stacks",
-		CustomRootCommandHelpTemplate: helpTemplate,
+		Usage:                         tr.Get("Immutable server OS for managing podman compose stacks"),
+		CustomRootCommandHelpTemplate: helpTemplate(tr),
 		Commands: []*cli.Command{
-			stackCommand(),
-			infraCommand(),
-			machineCommands(),
-			debugCommand(sess),
-			provisionCommand(sess),
+			stackCommand(tr),
+			infraCommand(tr),
+			machineCommands(tr),
+			debugCommand(sess, tr),
+			provisionCommand(sess, tr),
 			// versionCommand(),
 		},
 		// SSH command errors must not terminate the controller.
@@ -126,10 +147,10 @@ func AppCmd(sess ssh.Session) *cli.Command {
 				return ctx, nil
 			}
 
-			return ctx, fmt.Errorf("provision mode: only 'provision' command is allowed")
+			return ctx, errors.New(tr.Get("provision mode: only 'provision' command is allowed"))
 		},
 	}
-	prepareCmdForWish(root, sess, "")
+	prepareCmdForWish(root, sess, tr, "")
 	return root
 }
 
@@ -144,7 +165,7 @@ func (p ptyWriter) Write(b []byte) (int, error) {
 	return len(b), err
 }
 
-func prepareCmdForWish(cmd *cli.Command, sess ssh.Session, path string) {
+func prepareCmdForWish(cmd *cli.Command, sess ssh.Session, tr *i18n.Translator, path string) {
 	if sess != nil {
 		var stdout io.Writer = sess
 		var stderr io.Writer = sess.Stderr()
@@ -166,11 +187,11 @@ func prepareCmdForWish(cmd *cli.Command, sess ssh.Session, path string) {
 		return cli.DefaultShowSubcommandHelp(c)
 	}
 	cmd.CommandNotFound = func(ctx context.Context, c *cli.Command, s string) {
-		_, _ = fmt.Fprintf(c.ErrWriter, "command not found: %s\n", s)
+		_, _ = fmt.Fprintln(c.ErrWriter, tr.Get("command not found: %s", s))
 	}
 	cmd.EnableShellCompletion = false
 	if !cmd.HideHelp {
-		cmd.Commands = append(cmd.Commands, helpCommand())
+		cmd.Commands = append(cmd.Commands, helpCommand(tr))
 	}
 	for _, subCmd := range cmd.Commands {
 		subPath := subCmd.Name
@@ -178,30 +199,30 @@ func prepareCmdForWish(cmd *cli.Command, sess ssh.Session, path string) {
 			subPath = path + " " + subCmd.Name
 		}
 		if subCmd.CustomHelpTemplate == "" {
-			subCmd.CustomHelpTemplate = subCmdHelpTemplate(subPath)
+			subCmd.CustomHelpTemplate = subCmdHelpTemplate(tr, subPath)
 		}
-		prepareCmdForWish(subCmd, sess, subPath)
+		prepareCmdForWish(subCmd, sess, tr, subPath)
 	}
 }
 
-func debugCommand(sess ssh.Session) *cli.Command {
+func debugCommand(sess ssh.Session, tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:        "debug",
-		Usage:       "Start a privileged debug container",
+		Usage:       tr.Get("Start a privileged debug container"),
 		ArgsUsage:   "<image> [command...]",
-		Description: "Runs the given image in a privileged container with the host root filesystem mounted at /host.",
-		Before:      requirePermission("debug", access.InvokeVerb),
+		Description: tr.Get("Runs the given image in a privileged container with the host root filesystem mounted at /host."),
+		Before:      requirePermission(tr, "debug", access.InvokeVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			if sess == nil {
-				return errors.New("requires an active PTY")
+				return errors.New(tr.Get("requires an active PTY"))
 			}
 			_, _, active := sess.Pty()
 			if !active {
-				return errors.New("requires an active PTY")
+				return errors.New(tr.Get("requires an active PTY"))
 			}
 			image := c.Args().Get(0)
 			if image == "" {
-				return errors.New("image is required")
+				return errors.New(tr.Get("image is required"))
 			}
 			var args []string
 			if c.NArg() > 1 {
@@ -225,16 +246,16 @@ func beforeChecks(funcs ...cli.BeforeFunc) cli.BeforeFunc {
 	}
 }
 
-func provisionCommand(sess ssh.Session) *cli.Command {
+func provisionCommand(sess ssh.Session, tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "provision",
-		Usage: "Provision the machine on first boot",
-		Description: "Registers the SSH public key of the connecting user as the initial root user. " +
-			"Only available before the machine has been provisioned.",
+		Usage: tr.Get("Provision the machine on first boot"),
+		Description: tr.Get("Registers the SSH public key of the connecting user as the initial root user. " +
+			"Only available before the machine has been provisioned."),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			isProvision, _ := ctx.Value(ctxIsProvisionMode).(bool)
 			if !isProvision {
-				return fmt.Errorf("provision: machine is already provisioned")
+				return errors.New(tr.Get("provision: machine is already provisioned"))
 			}
 
 			keyStr := string(bytes.TrimRight(
@@ -247,7 +268,7 @@ func provisionCommand(sess ssh.Session) *cli.Command {
 
 // checkPermission checks whether the current user has permission for the given resource and verb.
 // If no enforcer is set in context (provision mode), access is always granted.
-func checkPermission(ctx context.Context, resource string, verb access.AccessVerb) error {
+func checkPermission(ctx context.Context, tr *i18n.Translator, resource string, verb access.AccessVerb) error {
 	enforcer, _ := ctx.Value(ctxRBACEnforcer).(*casbin.Enforcer)
 	if enforcer == nil {
 		return nil
@@ -255,17 +276,17 @@ func checkPermission(ctx context.Context, resource string, verb access.AccessVer
 	username, _ := ctx.Value(ctxRBACUsername).(string)
 	ok, err := enforcer.Enforce(username, resource, verb.String())
 	if err != nil {
-		return fmt.Errorf("rbac error: %w", err)
+		return fmt.Errorf("%s: %w", tr.Get("rbac error"), err)
 	}
 	if !ok {
-		return fmt.Errorf("permission denied: %s %s", verb.String(), resource)
+		return errors.New(tr.Get("permission denied: %s %s", verb.String(), resource))
 	}
 	return nil
 }
 
 var placeholderRe = regexp.MustCompile(`\{\d+\}`)
 
-func requirePermission(template string, verb access.AccessVerb) cli.BeforeFunc {
+func requirePermission(tr *i18n.Translator, template string, verb access.AccessVerb) cli.BeforeFunc {
 	return func(ctx context.Context, c *cli.Command) (context.Context, error) {
 		args := c.Args().Slice()
 		resource := placeholderRe.ReplaceAllStringFunc(template, func(match string) string {
@@ -276,6 +297,6 @@ func requirePermission(template string, verb access.AccessVerb) cli.BeforeFunc {
 			}
 			return args[idx]
 		})
-		return ctx, checkPermission(ctx, resource, verb)
+		return ctx, checkPermission(ctx, tr, resource, verb)
 	}
 }

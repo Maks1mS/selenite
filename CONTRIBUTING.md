@@ -28,6 +28,9 @@ Common `task` commands used in the project:
 | `task test-e2e` | Run e2e tests |
 | `task test-golden-update` | Regenerate dashboard golden files after an intended UI change |
 | `task mocks` | Regenerate testify mocks with mockery |
+| `task i18n` | Extract translatable strings and update PO catalogs |
+| `task docs` | Generate the SSH command reference into `docs/reference` |
+| `task docs-check` | Check that the generated docs are up to date |
 | `task license-headers-fix` | Add MPL-2.0 license headers |
 | `task license-check` | Check dependency licenses |
 
@@ -36,6 +39,25 @@ Other commands can be viewed by running:
 ```shell
 task
 ```
+
+## Translations
+
+User-facing strings of the SSH commands are marked in code with `tr.Get("...")`
+and translated with [gotext](https://github.com/leonelquinteros/gotext).
+
+- Source strings are extracted into `internal/i18n/selenite.pot`, translations
+  live in `internal/i18n/po/<lang>/selenite.po`.
+- After adding or changing strings, run `task i18n` (requires the gettext
+  tools) and update the catalogs.
+- The language of the SSH output is selected from the session environment
+  (`LC_ALL`, `LC_MESSAGES`, `LANG`); untranslated strings are shown in English.
+
+## Documentation
+
+The SSH command reference for the documentation site is generated from the CLI
+definitions into `docs/reference/` with `task docs` and imported by the
+[selenite-docs](https://altlinux.space/alt-atomic/selenite-docs) repository.
+Do not edit these files by hand.
 
 ## Development
 

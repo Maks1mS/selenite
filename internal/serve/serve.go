@@ -173,9 +173,10 @@ func cmdMiddleware(next ssh.Handler) ssh.Handler {
 	return func(sess ssh.Session) {
 		ctx, cancel := context.WithCancel(sess.Context())
 
+		tr := sessionTranslator(sess)
 		app := AppCmd(sess)
 		if err := app.Run(ctx, append([]string{""}, sess.Command()...)); err != nil {
-			_, _ = fmt.Fprintf(app.ErrWriter, "Error: %s\n", err)
+			_, _ = fmt.Fprintln(app.ErrWriter, tr.Get("Error: %s", err))
 			cancel()
 			_ = sess.Exit(1)
 			return
@@ -206,7 +207,7 @@ func authMiddleware(next ssh.Handler) ssh.Handler {
 		matchedUser, err := MatchUser(cfg.Access, sess.PublicKey())
 		if err != nil {
 			log.Warn("unauthorized key", "err", err)
-			wish.Println(sess, "I don't know who you are!")
+			wish.Println(sess, sessionTranslator(sess).Get("I don't know who you are!"))
 			_ = sess.Exit(1)
 			return
 		}

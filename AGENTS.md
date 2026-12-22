@@ -33,6 +33,9 @@ The project is written in Go. The main component is `selenite-controller`, a dae
 - `task test-integration` — Run integration tests
 - `task test-e2e` — Run E2E tests (slow; avoid in tight loops)
 - `task mocks` — Regenerate testify mocks with mockery after interface changes
+- `task docs` — Generate SSH command reference into `docs/reference`
+- `task docs-check` — Check that the generated docs are up to date
+- `task i18n` — Extract translatable strings and update PO catalogs (requires gettext tools)
 - `task license-headers-fix` — Add MPL-2.0 license headers to source files
 - `task license-check` — Check dependency licenses are compatible with MPL-2.0
 
