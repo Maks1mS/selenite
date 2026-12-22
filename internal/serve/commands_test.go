@@ -12,11 +12,22 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
+
+	"altlinux.space/alt-atomic/selenite/internal/i18n"
 )
 
 // runHelp runs the SSH CLI app with the given arguments and returns its output.
 func runHelp(t *testing.T, args ...string) string {
 	t.Helper()
+	return runHelpLang(t, "C", args...)
+}
+
+var testTranslator = i18n.New(i18n.DefaultLanguage)
+
+// runHelpLang runs the SSH CLI app with LC_ALL set to lang and returns its output.
+func runHelpLang(t *testing.T, lang string, args ...string) string {
+	t.Helper()
+	t.Setenv("LC_ALL", lang)
 	app := AppCmd(nil)
 	out := &bytes.Buffer{}
 	setWritersRecursive(app, out)
@@ -117,4 +128,27 @@ func TestHelpDescribesImageCommands(t *testing.T) {
 func TestHelpUnknownCommand(t *testing.T) {
 	out := runHelp(t, "help", "nosuch")
 	require.Contains(t, out, "command not found: nosuch")
+}
+
+func TestHelpIsTranslated(t *testing.T) {
+	out := runHelpLang(t, "ru_RU.UTF-8", "help")
+
+	require.Contains(t, out, "Selenite — минимальная неизменяемая серверная ОС")
+	require.Contains(t, out, "ИСПОЛЬЗОВАНИЕ:")
+	require.Contains(t, out, "КОМАНДЫ:")
+	require.Contains(t, out, "Запустите 'ssh <server> help <команда>', чтобы узнать больше о команде.")
+
+	out = runHelpLang(t, "ru_RU.UTF-8", "help", "stack")
+	require.Contains(t, out, "stack — Управление стеками compose")
+	require.Contains(t, out, "Создать или обновить стек из stdin (compose.yml)")
+}
+
+func TestHelpUnknownCommandIsTranslated(t *testing.T) {
+	out := runHelpLang(t, "ru_RU.UTF-8", "help", "nosuch")
+	require.Contains(t, out, "команда не найдена: nosuch")
+}
+
+func TestHelpUntranslatedLanguageFallsBackToEnglish(t *testing.T) {
+	out := runHelpLang(t, "de_DE.UTF-8", "help", "stack")
+	require.Contains(t, out, "stack — Manage compose stacks")
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
+	"altlinux.space/alt-atomic/selenite/internal/i18n"
 	"altlinux.space/alt-atomic/selenite/internal/machine"
 )
 
@@ -20,45 +21,47 @@ const (
 	servicePlaceholder = "<service>"
 )
 
-var errImageRequired = errors.New("image required")
+func errImageRequired(tr *i18n.Translator) error {
+	return errors.New(tr.Get("image required"))
+}
 
-func machineCommands() *cli.Command {
+func machineCommands(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "machine",
-		Usage: "Manage machine lifecycle and configuration",
+		Usage: tr.Get("Manage machine lifecycle and configuration"),
 		Commands: []*cli.Command{
-			logsCommand(),
-			dmesgCommand(),
-			infoCommand(),
-			rebootCommand(),
-			upgradeCommand(),
-			rollbackCommand(),
-			switchCommand(),
-			configCommand(),
+			logsCommand(tr),
+			dmesgCommand(tr),
+			infoCommand(tr),
+			rebootCommand(tr),
+			upgradeCommand(tr),
+			rollbackCommand(tr),
+			switchCommand(tr),
+			configCommand(tr),
 		},
 	}
 }
 
-func dmesgCommand() *cli.Command {
+func dmesgCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:   "dmesg",
-		Usage:  "Show kernel ring buffer messages",
-		Before: requirePermission("machine/dmesg", access.GetVerb),
+		Usage:  tr.Get("Show kernel ring buffer messages"),
+		Before: requirePermission(tr, "machine/dmesg", access.GetVerb),
 		Flags: []cli.Flag{
 			&cli.BoolFlag{
 				Name:    "ctime",
 				Aliases: []string{"T"},
-				Usage:   "Print human readable timestamps",
+				Usage:   tr.Get("Print human readable timestamps"),
 			},
 			&cli.StringFlag{
 				Name:    "level",
 				Aliases: []string{"l"},
-				Usage:   "Restrict output to given levels (e.g. err,warn)",
+				Usage:   tr.Get("Restrict output to given levels (e.g. err,warn)"),
 			},
 			&cli.BoolFlag{
 				Name:    "follow",
 				Aliases: []string{"w"},
-				Usage:   "Wait for new messages",
+				Usage:   tr.Get("Wait for new messages"),
 			},
 		},
 		Action: func(ctx context.Context, c *cli.Command) error {
@@ -67,23 +70,23 @@ func dmesgCommand() *cli.Command {
 	}
 }
 
-func logsCommand() *cli.Command {
+func logsCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "logs",
-		Usage:     "Show system logs",
+		Usage:     tr.Get("Show system logs"),
 		ArgsUsage: fmt.Sprintf("[%s]", servicePlaceholder),
-		Before:    requirePermission("machine/logs", access.GetVerb),
+		Before:    requirePermission(tr, "machine/logs", access.GetVerb),
 		Flags: []cli.Flag{
 			&cli.IntFlag{
 				Name:    "lines",
 				Aliases: []string{"n"},
 				Value:   100,
-				Usage:   "Number of lines to show (-1 for all)",
+				Usage:   tr.Get("Number of lines to show (-1 for all)"),
 			},
 			&cli.BoolFlag{
 				Name:    "follow",
 				Aliases: []string{"f"},
-				Usage:   "Follow log output",
+				Usage:   tr.Get("Follow log output"),
 			},
 		},
 		Action: func(ctx context.Context, c *cli.Command) error {
@@ -92,92 +95,92 @@ func logsCommand() *cli.Command {
 	}
 }
 
-func infoCommand() *cli.Command {
+func infoCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:   "info",
-		Usage:  "Show machine info",
-		Before: requirePermission("machine/info", access.GetVerb),
+		Usage:  tr.Get("Show machine info"),
+		Before: requirePermission(tr, "machine/info", access.GetVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return machine.New().Info(ctx, c.Writer)
 		},
 	}
 }
 
-func rebootCommand() *cli.Command {
+func rebootCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:   "reboot",
-		Usage:  "Reboot the machine",
-		Before: requirePermission("machine/reboot", access.InvokeVerb),
+		Usage:  tr.Get("Reboot the machine"),
+		Before: requirePermission(tr, "machine/reboot", access.InvokeVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return machine.New().Reboot(ctx, c.Writer)
 		},
 	}
 }
 
-func upgradeCommand() *cli.Command {
+func upgradeCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "upgrade",
-		Usage: "Upgrade to the latest system image",
-		Description: "Pulls the newest OS image with bootc and stages it for the next boot. " +
-			"Run 'machine reboot' to apply it.",
-		Before: requirePermission("machine/upgrade", access.InvokeVerb),
+		Usage: tr.Get("Upgrade to the latest system image"),
+		Description: tr.Get("Pulls the newest OS image with bootc and stages it for the next boot. " +
+			"Run 'machine reboot' to apply it."),
+		Before: requirePermission(tr, "machine/upgrade", access.InvokeVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return machine.New().Upgrade(ctx, c.Writer)
 		},
 	}
 }
 
-func rollbackCommand() *cli.Command {
+func rollbackCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "rollback",
-		Usage: "Roll back to the previous system image",
-		Description: "Switches back to the previously staged OS image. " +
-			"Run 'machine reboot' to apply it.",
-		Before: requirePermission("machine/rollback", access.InvokeVerb),
+		Usage: tr.Get("Roll back to the previous system image"),
+		Description: tr.Get("Switches back to the previously staged OS image. " +
+			"Run 'machine reboot' to apply it."),
+		Before: requirePermission(tr, "machine/rollback", access.InvokeVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return machine.New().Rollback(ctx, c.Writer)
 		},
 	}
 }
 
-func switchCommand() *cli.Command {
+func switchCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "switch",
-		Usage:     "Switch to a different system image",
+		Usage:     tr.Get("Switch to a different system image"),
 		ArgsUsage: imagePlaceholder,
-		Description: "Stages the given OS image for the next boot. " +
-			"Run 'machine reboot' to apply it.",
-		Before: requirePermission("machine/switch", access.InvokeVerb),
+		Description: tr.Get("Stages the given OS image for the next boot. " +
+			"Run 'machine reboot' to apply it."),
+		Before: requirePermission(tr, "machine/switch", access.InvokeVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			if c.NArg() == 0 {
-				return errImageRequired
+				return errImageRequired(tr)
 			}
 			return machine.New().Switch(ctx, c.Writer, c.Args().First())
 		},
 	}
 }
 
-func configCommand() *cli.Command {
+func configCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "config",
-		Usage: "Manage machine config",
+		Usage: tr.Get("Manage machine config"),
 		Commands: []*cli.Command{
-			applyConfigCommand(),
-			patchConfigCommand(),
-			showConfigCommand(),
+			applyConfigCommand(tr),
+			patchConfigCommand(tr),
+			showConfigCommand(tr),
 		},
 	}
 }
 
-func applyConfigCommand() *cli.Command {
+func applyConfigCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:   "apply",
-		Usage:  "Apply machine config from stdin",
-		Before: requirePermission("machine/config", access.UpdateVerb),
+		Usage:  tr.Get("Apply machine config from stdin"),
+		Before: requirePermission(tr, "machine/config", access.UpdateVerb),
 		Flags: []cli.Flag{
 			&cli.BoolFlag{
 				Name:  "reboot",
-				Usage: "Reboot after the config is applied",
+				Usage: tr.Get("Reboot after the config is applied"),
 			},
 		},
 		Action: func(ctx context.Context, c *cli.Command) error {
@@ -196,18 +199,18 @@ func applyConfigCommand() *cli.Command {
 	}
 }
 
-func patchConfigCommand() *cli.Command {
+func patchConfigCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:  "patch",
-		Usage: "Patch machine config from stdin",
-		Description: "Applies patches read from stdin to the machine config. " +
+		Usage: tr.Get("Patch machine config from stdin"),
+		Description: tr.Get("Applies patches read from stdin to the machine config. " +
 			"Each YAML document must be an RFC 7396 merge patch or an RFC 6902 JSON Patch." +
-			"Documents are separated by '---' and applied in order.",
-		Before: requirePermission("machine/config", access.UpdateVerb),
+			" Documents are separated by '---' and applied in order."),
+		Before: requirePermission(tr, "machine/config", access.UpdateVerb),
 		Flags: []cli.Flag{
 			&cli.BoolFlag{
 				Name:  "reboot",
-				Usage: "Reboot after the patch is applied",
+				Usage: tr.Get("Reboot after the patch is applied"),
 			},
 		},
 		Action: func(ctx context.Context, c *cli.Command) error {
@@ -226,11 +229,11 @@ func patchConfigCommand() *cli.Command {
 	}
 }
 
-func showConfigCommand() *cli.Command {
+func showConfigCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:   "show",
-		Usage:  "Show the current machine config",
-		Before: requirePermission("machine/config", access.GetVerb),
+		Usage:  tr.Get("Show the current machine config"),
+		Before: requirePermission(tr, "machine/config", access.GetVerb),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return machine.New().ShowConfig(ctx, c.Writer)
 		},

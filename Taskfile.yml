@@ -125,6 +125,41 @@ tasks:
     cmds:
       - "{{.MOCKERY_BIN}} --config .mockery.yml"
 
+  docs:
+    desc: "Generate the SSH command reference into docs/reference"
+    cmds:
+      - go run ./tools/docs-generator -lang en -out docs/reference/en
+      - go run ./tools/docs-generator -lang ru -out docs/reference/ru
+
+  docs-check:
+    desc: "Check that the generated docs are up to date"
+    cmds:
+      - task: docs
+      - |
+        if ! git diff --exit-code -- docs/; then
+          echo "docs/reference is out of date — run 'task docs' and commit the result" >&2
+          exit 1
+        fi
+        untracked="$(git ls-files --others --exclude-standard docs/)"
+        if [ -n "$untracked" ]; then
+          echo "$untracked" >&2
+          echo "docs/reference has new generated files — add and commit them" >&2
+          exit 1
+        fi
+
+  i18n:
+    desc: "Extract translatable strings and update PO catalogs (requires gettext tools)"
+    preconditions:
+      - sh: "test -f go.mod"
+        msg: "go.mod not found — run from project root"
+    cmds:
+      - go tool xgotext -in . -out ./internal/i18n -default selenite -exclude ".git,tests,distro"
+      - msguniq --use-first -o ./internal/i18n/selenite.pot ./internal/i18n/selenite.pot
+      - |
+        for catalog in internal/i18n/po/*/selenite.po; do
+          msgmerge --backup=off -U "$catalog" ./internal/i18n/selenite.pot
+        done
+
   license-report:
     desc: "Generate third-party license report"
     preconditions:
