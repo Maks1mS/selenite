@@ -9,6 +9,7 @@ package integration
 import (
 	"context"
 	"io"
+	"os"
 	"strings"
 	"testing"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
+	"altlinux.space/alt-atomic/selenite/internal/i18n"
 	v1 "altlinux.space/alt-atomic/selenite/internal/machine/config/v1"
 	"altlinux.space/alt-atomic/selenite/internal/serve"
 )
@@ -113,10 +115,16 @@ func configureTestAppRecursive(app *cli.Command) {
 	}
 }
 
-// isRBACDenial reports whether err is an RBAC permission denial from checkPermission.
-// The format is "permission denied: <verb> <resource>"
-func isRBACDenial(err error) bool {
-	return err != nil && strings.HasPrefix(err.Error(), "permission denied:")
+// rbacDenialMessage returns the localized denial text for a request on the given
+// resource and verb.
+func rbacDenialMessage(resource, verb string) string {
+	return i18n.FromEnviron(os.Environ()).Get("permission denied: %s %s", verb, resource)
+}
+
+// isRBACDenial reports whether err is the localized RBAC denial for the given resource
+// and verb.
+func isRBACDenial(err error, resource, verb string) bool {
+	return err != nil && err.Error() == rbacDenialMessage(resource, verb)
 }
 
 // TestRBACCommandDeniedWithoutPermission verifies that every RBAC-protected command
@@ -127,7 +135,7 @@ func TestRBACCommandDeniedWithoutPermission(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			ctx := rbacCtx(t, noAccessCfg("alice"), "alice")
 			err := newTestApp().Run(ctx, tc.cliArgs)
-			require.True(t, isRBACDenial(err),
+			require.True(t, isRBACDenial(err, tc.resource, tc.verb),
 				"expected RBAC denial, got: %v", err)
 		})
 	}
@@ -144,7 +152,7 @@ func TestRBACCommandAllowedWithExactPermission(t *testing.T) {
 			err := newTestApp().Run(ctx, tc.cliArgs)
 			// The Action may fail for unrelated reasons.
 			// The only unacceptable outcome is an RBAC denial.
-			require.False(t, isRBACDenial(err),
+			require.False(t, isRBACDenial(err, tc.resource, tc.verb),
 				"unexpected RBAC denial with exact permission: %v", err)
 		})
 	}
@@ -162,7 +170,7 @@ func TestRBACRootBypassesAllChecks(t *testing.T) {
 		name := strings.Join(tc.cliArgs[1:], " ")
 		t.Run(name, func(t *testing.T) {
 			err := newTestApp().Run(ctx, tc.cliArgs)
-			require.False(t, isRBACDenial(err),
+			require.False(t, isRBACDenial(err, tc.resource, tc.verb),
 				"root should not be denied: %v", err)
 		})
 	}
