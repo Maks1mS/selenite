@@ -106,11 +106,8 @@ func stackListCommand(tr *i18n.Translator) *cli.Command {
 func stackShowCommand(tr *i18n.Translator) *cli.Command {
 	return &cli.Command{
 		Name:      "show",
-		Usage:     tr.Get("Show the saved compose.yml of a stack"),
+		Usage:     tr.Get("Show stack configuration (compose.yml)"),
 		ArgsUsage: stackNamePlaceholder,
-		Description: tr.Get("Prints the exact compose.yml saved on the server, including for stopped stacks. " +
-			"Reads the stored file directly without contacting Podman. " +
-			"Requires the separate 'read' permission on the stack: 'get' covers only 'ps' and 'logs'."),
 		Before: beforeChecks(
 			requireStackName(tr),
 			requirePermission(tr, "stack/{0}", access.ReadVerb),
