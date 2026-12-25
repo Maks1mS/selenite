@@ -76,8 +76,8 @@ ssh <server> stack logs <name> [service] [options]
 Запустить команду в контейнере сервиса
 
 Запускает команду в работающем контейнере сервиса.
-Для интерактивного режима используйте ssh -t.
-Требует права 'invoke' для 'stack/<name>'.
+Для интерактивного режима используйте `ssh -t`.
+Требует права `invoke` для `stack/<name>`.
 
 ```
 ssh <server> stack exec [options] <name> <service> <command> [args...]

@@ -76,8 +76,8 @@ ssh <server> stack logs <name> [service] [options]
 Run a command in a service container
 
 Runs a command in a running service container.
-Use ssh -t for an interactive session.
-Requires the 'invoke' permission on 'stack/<name>'.
+Use `ssh -t` for an interactive session.
+Requires the `invoke` permission on `stack/<name>`.
 
 ```
 ssh <server> stack exec [options] <name> <service> <command> [args...]

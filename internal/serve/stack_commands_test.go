@@ -104,7 +104,7 @@ func TestHelpDescribesStackExec(t *testing.T) {
 
 	require.Contains(t, out, "ssh <server> stack exec [options] <name> <service> <command> [args...]")
 	require.Contains(t, out, "Run a command in a service container")
-	require.Contains(t, out, "Requires the 'invoke' permission on 'stack/<name>'.")
+	require.Contains(t, out, "Requires the `invoke` permission on `stack/<name>`.")
 	require.Contains(t, out, "EXAMPLES:\n   ssh -t server stack exec myapp web sh")
 	require.NotContains(t, out, "```")
 }
@@ -114,7 +114,7 @@ func TestStackExecHelpIsTranslated(t *testing.T) {
 
 	require.Contains(t, out, "ПРИМЕРЫ:")
 	require.Contains(t, out, "Запустить команду в контейнере сервиса")
-	require.Contains(t, out, "права 'invoke' для 'stack/<name>'")
+	require.Contains(t, out, "права `invoke` для `stack/<name>`")
 }
 
 func TestRelayExit(t *testing.T) {

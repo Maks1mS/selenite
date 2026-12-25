@@ -268,8 +268,8 @@ msgstr ""
 #: internal/serve/stack_commands.go:200
 msgid ""
 "Runs a command in a running service container.\n"
-"Use ssh -t for an interactive session.\n"
-"Requires the 'invoke' permission on 'stack/<name>'."
+"Use `ssh -t` for an interactive session.\n"
+"Requires the `invoke` permission on `stack/<name>`."
 msgstr ""
 
 #: internal/serve/commands.go:219
