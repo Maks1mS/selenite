@@ -7,6 +7,7 @@ ssh <server> [command [options]]
 - [`stack`](stack.md) — Управление стеками compose
   - [`stack deploy`](stack.md#stack-deploy) — Создать или обновить стек из stdin (compose.yml)
   - [`stack list`](stack.md#stack-list) — Показать все стеки
+  - [`stack show`](stack.md#stack-show) — Показать сохранённый compose.yml стека
   - [`stack up`](stack.md#stack-up) — Запустить стек
   - [`stack down`](stack.md#stack-down) — Остановить стек
   - [`stack remove`](stack.md#stack-remove) — Удалить стек
