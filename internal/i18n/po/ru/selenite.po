@@ -25,9 +25,13 @@ msgstr ""
 msgid "Apply machine config from stdin"
 msgstr "Применить конфигурацию машины из stdin"
 
-#: internal/serve/commands.go:65 internal/serve/commands.go:89
+#: internal/serve/commands.go:65 internal/serve/commands.go:94
 msgid "COMMANDS:"
 msgstr "КОМАНДЫ:"
+
+#: internal/serve/stack_commands.go:213
+msgid "Container user (name or UID[:GID], 0 for root)"
+msgstr "Пользователь контейнера (имя или UID[:GID], 0 для root)"
 
 #: internal/serve/network_commands.go:60
 msgid "Create a network"
@@ -37,7 +41,7 @@ msgstr "Создать сеть"
 msgid "Create a secret from stdin"
 msgstr "Создать секрет из stdin"
 
-#: internal/serve/stack_commands.go:54
+#: internal/serve/stack_commands.go:69
 msgid "Create or update a stack from stdin (compose.yml)"
 msgstr "Создать или обновить стек из stdin (compose.yml)"
 
@@ -45,7 +49,7 @@ msgstr "Создать или обновить стек из stdin (compose.yml)
 msgid "Creates the volume if it does not exist."
 msgstr "Создаёт том, если он не существует."
 
-#: tools/docs-generator/main.go:118
+#: tools/docs-generator/main.go:119
 msgid "Description"
 msgstr "Описание"
 
@@ -53,23 +57,31 @@ msgstr "Описание"
 msgid "Driver to manage the network"
 msgstr "Драйвер для управления сетью"
 
+#: internal/serve/commands.go:96
+msgid "EXAMPLES:"
+msgstr "ПРИМЕРЫ:"
+
 #: internal/serve/network_commands.go:82
 msgid "Enable IPv6 networking"
 msgstr "Включить поддержку IPv6"
 
-#: internal/serve/serve.go:179
+#: internal/serve/serve.go:194
 msgid "Error: %s"
 msgstr "Ошибка: %s"
+
+#: tools/docs-generator/main.go:127
+msgid "Examples"
+msgstr "Примеры"
 
 #: internal/serve/infra_commands.go:72
 msgid "Export a volume to stdout as a zstd stream"
 msgstr "Экспортировать том в stdout потоком zstd"
 
-#: tools/docs-generator/main.go:118
+#: tools/docs-generator/main.go:119
 msgid "Flag"
 msgstr "Флаг"
 
-#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:169
+#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:184
 msgid "Follow log output"
 msgstr "Следить за выводом журнала"
 
@@ -77,11 +89,11 @@ msgstr "Следить за выводом журнала"
 msgid "Gateway for the subnet"
 msgstr "Шлюз для подсети"
 
-#: internal/serve/serve.go:210
+#: internal/serve/serve.go:225
 msgid "I don't know who you are!"
 msgstr "Я не знаю, кто вы!"
 
-#: internal/serve/commands.go:127
+#: internal/serve/commands.go:133
 msgid "Immutable server OS for managing podman compose stacks"
 msgstr "Неизменяемая серверная ОС для управления стеками podman compose"
 
@@ -93,7 +105,7 @@ msgstr "Импортировать том из потока zstd в stdin"
 msgid "Inspect a network"
 msgstr "Показать подробности о сети"
 
-#: internal/serve/stack_commands.go:71
+#: internal/serve/stack_commands.go:86
 msgid "List all stacks"
 msgstr "Показать все стеки"
 
@@ -117,7 +129,7 @@ msgstr "Показать тома"
 msgid "Load a container image from an image archive on stdin"
 msgstr "Загрузить образ контейнера из архива образа в stdin"
 
-#: internal/serve/stack_commands.go:22
+#: internal/serve/stack_commands.go:24
 msgid "Manage compose stacks"
 msgstr "Управление стеками compose"
 
@@ -149,7 +161,7 @@ msgstr "Управление томами podman"
 msgid "Manage secrets, volumes, networks and images"
 msgstr "Управление секретами, томами, сетями и образами"
 
-#: tools/docs-generator/main.go:83
+#: tools/docs-generator/main.go:84
 msgid "Notation"
 msgstr "Обозначения"
 
@@ -157,11 +169,11 @@ msgstr "Обозначения"
 msgid "Number of lines to show (-1 for all)"
 msgstr "Количество строк для показа (-1 — все)"
 
-#: internal/serve/commands.go:90
+#: internal/serve/commands.go:95
 msgid "OPTIONS:"
 msgstr "ПАРАМЕТРЫ:"
 
-#: tools/docs-generator/main.go:117 tools/docs-generator/main.go:86
+#: tools/docs-generator/main.go:118 tools/docs-generator/main.go:87
 msgid "Options"
 msgstr "Параметры"
 
@@ -173,7 +185,7 @@ msgstr "Изменить конфигурацию машины патчем из
 msgid "Print human readable timestamps"
 msgstr "Показывать время в удобочитаемом формате"
 
-#: internal/serve/commands.go:252
+#: internal/serve/commands.go:258
 msgid "Provision the machine on first boot"
 msgstr "Подготовить машину при первой загрузке"
 
@@ -207,7 +219,7 @@ msgstr "Перезагрузить после применения патча"
 msgid "Reboot the machine"
 msgstr "Перезагрузить машину"
 
-#: internal/serve/commands.go:253
+#: internal/serve/commands.go:259
 msgid ""
 "Registers the SSH public key of the connecting user as the initial root "
 "user. Only available before the machine has been provisioned."
@@ -227,7 +239,7 @@ msgstr "Удалить сеть"
 msgid "Remove a secret"
 msgstr "Удалить секрет"
 
-#: internal/serve/stack_commands.go:129
+#: internal/serve/stack_commands.go:144
 msgid "Remove a stack"
 msgstr "Удалить стек"
 
@@ -264,7 +276,18 @@ msgid "Run 'ssh <server> help <command>' for more information about a command."
 msgstr ""
 "Запустите 'ssh <server> help <команда>', чтобы узнать больше о команде."
 
-#: internal/serve/commands.go:213
+#: internal/serve/stack_commands.go:198
+msgid "Run a command in a service container"
+msgstr "Запустить команду в контейнере сервиса"
+
+#: internal/serve/stack_commands.go:200
+msgid ""
+"Runs a command in a running service container.\n"
+"Use ssh -t for an interactive session.\n"
+"Requires the 'invoke' permission on 'stack/<name>'."
+msgstr "Запускает команду в работающем контейнере сервиса.\nДля интерактивного режима используйте ssh -t.\nТребует права 'invoke' для 'stack/<name>'."
+
+#: internal/serve/commands.go:219
 msgid ""
 "Runs the given image in a privileged container with the host root filesystem "
 "mounted at /host."
@@ -272,7 +295,7 @@ msgstr ""
 "Запускает указанный образ в привилегированном контейнере с корневой файловой "
 "системой хоста, смонтированной в /host."
 
-#: tools/docs-generator/main.go:78
+#: tools/docs-generator/main.go:79
 msgid "SSH command reference"
 msgstr "Справочник SSH-команд"
 
@@ -282,7 +305,7 @@ msgstr ""
 "Selenite — минимальная неизменяемая серверная ОС на основе стеков podman "
 "compose."
 
-#: internal/serve/commands.go:99
+#: internal/serve/commands.go:105
 msgid "Show help for a command"
 msgstr "Показать справку по команде"
 
@@ -294,11 +317,11 @@ msgstr "Показать сообщения кольцевого буфера я
 msgid "Show machine info"
 msgstr "Показать сведения о машине"
 
-#: internal/serve/stack_commands.go:144
+#: internal/serve/stack_commands.go:159
 msgid "Show stack container status"
 msgstr "Показать состояние контейнеров стека"
 
-#: internal/serve/stack_commands.go:159
+#: internal/serve/stack_commands.go:174
 msgid "Show stack logs"
 msgstr "Показать журналы стека"
 
@@ -318,15 +341,15 @@ msgstr ""
 "Подготавливает указанный образ ОС к следующей загрузке. Выполните 'machine "
 "reboot', чтобы применить."
 
-#: internal/serve/commands.go:211
+#: internal/serve/commands.go:217
 msgid "Start a privileged debug container"
 msgstr "Запустить привилегированный контейнер для отладки"
 
-#: internal/serve/stack_commands.go:93
+#: internal/serve/stack_commands.go:108
 msgid "Start a stack"
 msgstr "Запустить стек"
 
-#: internal/serve/stack_commands.go:111
+#: internal/serve/stack_commands.go:126
 msgid "Stop a stack"
 msgstr "Остановить стек"
 
@@ -346,7 +369,7 @@ msgstr ""
 "Возвращается к ранее подготовленному образу ОС. Выполните 'machine reboot', "
 "чтобы применить."
 
-#: internal/serve/commands.go:64 internal/serve/commands.go:88
+#: internal/serve/commands.go:64 internal/serve/commands.go:93
 msgid "USAGE:"
 msgstr "ИСПОЛЬЗОВАНИЕ:"
 
@@ -358,7 +381,11 @@ msgstr "Обновить до последнего образа системы"
 msgid "Wait for new messages"
 msgstr "Ожидать новые сообщения"
 
-#: internal/serve/stack_commands.go:56
+#: internal/serve/stack_commands.go:214
+msgid "Working directory inside the container"
+msgstr "Рабочий каталог внутри контейнера"
+
+#: internal/serve/stack_commands.go:71
 msgid ""
 "Writes the compose.yml read from stdin and brings the stack up. If the stack "
 "already exists, it is updated in place."
@@ -366,31 +393,35 @@ msgstr ""
 "Записывает compose.yml, прочитанный из stdin, и запускает стек. Если стек "
 "уже существует, он обновляется на месте."
 
-#: tools/docs-generator/main.go:85
+#: tools/docs-generator/main.go:86
 msgid "`...` — the argument may be repeated"
 msgstr "`...` — аргумент может быть указан несколько раз"
 
-#: tools/docs-generator/main.go:84
+#: tools/docs-generator/main.go:85
 msgid "`<name>` — required argument, `[name]` — optional argument"
 msgstr "`<name>` — обязательный аргумент, `[name]` — необязательный"
 
-#: tools/docs-generator/main.go:86
+#: tools/docs-generator/main.go:87
 msgid "`[options]` — the flags listed under %s"
 msgstr "`[options]` — флаги команды, перечисленные в разделе «%s»"
 
-#: internal/serve/commands.go:190
+#: internal/serve/stack_commands.go:60
+msgid "command is required"
+msgstr "требуется указать команду"
+
+#: internal/serve/commands.go:196
 msgid "command not found: %s"
 msgstr "команда не найдена: %s"
 
-#: tools/docs-generator/main.go:160
+#: tools/docs-generator/main.go:169
 msgid "default: %s"
 msgstr "по умолчанию: %s"
 
-#: internal/serve/stack_commands.go:76
+#: internal/serve/stack_commands.go:91
 msgid "failed to list stacks"
 msgstr "не удалось получить список стеков"
 
-#: internal/serve/commands.go:225
+#: internal/serve/commands.go:231
 msgid "image is required"
 msgstr "требуется указать образ"
 
@@ -406,27 +437,27 @@ msgstr "требуется указать образ"
 msgid "network name required"
 msgstr "требуется указать имя сети"
 
-#: internal/serve/stack_commands.go:79
+#: internal/serve/stack_commands.go:94
 msgid "no stacks deployed"
 msgstr "стеки не развёрнуты"
 
-#: internal/serve/commands.go:282
+#: internal/serve/commands.go:288
 msgid "permission denied: %s %s"
 msgstr "нет доступа: %s %s"
 
-#: internal/serve/commands.go:150
+#: internal/serve/commands.go:156
 msgid "provision mode: only 'provision' command is allowed"
 msgstr "режим подготовки: разрешена только команда 'provision'"
 
-#: internal/serve/commands.go:258
+#: internal/serve/commands.go:264
 msgid "provision: machine is already provisioned"
 msgstr "provision: машина уже подготовлена"
 
-#: internal/serve/commands.go:279
+#: internal/serve/commands.go:285
 msgid "rbac error"
 msgstr "ошибка RBAC"
 
-#: internal/serve/commands.go:217 internal/serve/commands.go:221
+#: internal/serve/commands.go:223 internal/serve/commands.go:227
 msgid "requires an active PTY"
 msgstr "требуется активный PTY"
 
@@ -434,7 +465,11 @@ msgstr "требуется активный PTY"
 msgid "secret name required"
 msgstr "требуется указать имя секрета"
 
-#: internal/serve/stack_commands.go:39
+#: internal/serve/stack_commands.go:58
+msgid "service name required"
+msgstr "требуется указать имя сервиса"
+
+#: internal/serve/stack_commands.go:42
 msgid "stack name required"
 msgstr "требуется указать имя стека"
 

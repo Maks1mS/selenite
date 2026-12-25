@@ -20,6 +20,7 @@ import (
 	gossh "golang.org/x/crypto/ssh"
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
+	"altlinux.space/alt-atomic/selenite/internal/executil"
 	v1 "altlinux.space/alt-atomic/selenite/internal/machine/config/v1"
 	"altlinux.space/alt-atomic/selenite/internal/serve/authguard"
 )
@@ -168,6 +169,15 @@ func matchCertUser(cfg v1.AccessConfig, cert *gossh.Certificate) (*v1.User, erro
 	return matched, nil
 }
 
+// Forward the process status without adding a diagnostic to stderr.
+func relayExit(err error) (code int, relayed bool) {
+	var exitErr *executil.ExitError
+	if errors.As(err, &exitErr) {
+		return exitErr.Code, true
+	}
+	return 1, false
+}
+
 // cmdMiddleware runs the cli app for each SSH session.
 func cmdMiddleware(next ssh.Handler) ssh.Handler {
 	return func(sess ssh.Session) {
@@ -176,6 +186,11 @@ func cmdMiddleware(next ssh.Handler) ssh.Handler {
 		tr := sessionTranslator(sess)
 		app := AppCmd(sess)
 		if err := app.Run(ctx, append([]string{""}, sess.Command()...)); err != nil {
+			if code, relayed := relayExit(err); relayed {
+				cancel()
+				_ = sess.Exit(code)
+				return
+			}
 			_, _ = fmt.Fprintln(app.ErrWriter, tr.Get("Error: %s", err))
 			cancel()
 			_ = sess.Exit(1)

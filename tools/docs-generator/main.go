@@ -123,6 +123,10 @@ func renderCommand(tr *i18n.Translator, sb *strings.Builder, cmd *cli.Command, p
 		sb.WriteString("\n\n")
 	}
 
+	if examples, _ := cmd.Metadata["examples"].([]string); len(examples) > 0 {
+		fmt.Fprintf(sb, "%s %s\n\n```bash\n%s\n```\n\n", strings.Repeat("#", depth+2), tr.Get("Examples"), strings.Join(examples, "\n"))
+	}
+
 	for _, sub := range commands(cmd) {
 		renderCommand(tr, sb, sub, path+" "+sub.Name, depth+1)
 	}
@@ -133,10 +137,14 @@ func synopsis(cmd *cli.Command, path string) string {
 	if len(commands(cmd)) > 0 {
 		s += " <command> [command options]"
 	}
+	hasFlags := len(cmd.VisibleFlags()) > 0
+	if hasFlags && cmd.StopOnNthArg != nil {
+		s += " [options]"
+	}
 	if cmd.ArgsUsage != "" {
 		s += " " + cmd.ArgsUsage
 	}
-	if len(cmd.VisibleFlags()) > 0 {
+	if hasFlags && cmd.StopOnNthArg == nil {
 		s += " [options]"
 	}
 	return s

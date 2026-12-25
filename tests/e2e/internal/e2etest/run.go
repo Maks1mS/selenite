@@ -59,13 +59,17 @@ func (c *Client) TryRun(cmd string, stdin io.Reader) (string, error) {
 
 // TryRunPTY is TryRun in a PTY session.
 func (c *Client) TryRunPTY(cmd string) (string, error) {
+	return c.TryRunPTYTerm(cmd, "xterm")
+}
+
+func (c *Client) TryRunPTYTerm(cmd, term string) (string, error) {
 	sess, err := c.ssh.NewSession()
 	if err != nil {
 		return "", fmt.Errorf("new session: %w", err)
 	}
 	defer sess.Close()
 
-	if err := sess.RequestPty("xterm", 80, 24, gossh.TerminalModes{}); err != nil {
+	if err := sess.RequestPty(term, 80, 24, gossh.TerminalModes{}); err != nil {
 		return "", fmt.Errorf("request pty: %w", err)
 	}
 

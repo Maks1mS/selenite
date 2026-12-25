@@ -15,6 +15,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	gossh "golang.org/x/crypto/ssh"
 
 	"altlinux.space/alt-atomic/selenite/tests/e2e/internal/e2etest"
 )
@@ -81,6 +82,56 @@ func TestStack(t *testing.T) {
 	e2etest.Step(t, "stack logs -f streams output", func(t *testing.T) {
 		lines := strings.Split(strings.TrimSpace(client.Run(t, "stack logs "+stackName)), "\n")
 		client.ExpectStreamOutput(t, "stack logs -f "+stackName, lines[len(lines)-1], 30*time.Second)
+	})
+
+	e2etest.Step(t, "stack exec runs a command in the service container", func(t *testing.T) {
+		out := client.Run(t, "stack exec "+stackName+" test /bin/toybox sh -c 'echo exec-ok'")
+		assert.Contains(t, out, "exec-ok")
+	})
+
+	e2etest.Step(t, "stack exec preserves command flags and quoting", func(t *testing.T) {
+		out := client.Run(t, "stack exec "+stackName+
+			" test /bin/toybox sh -c 'echo \"$#\"; echo \"$2\"' sh --flag 'two words'")
+		assert.Contains(t, out, "2\ntwo words")
+	})
+
+	e2etest.Step(t, "stack exec overrides user and working directory", func(t *testing.T) {
+		out := client.Run(t, "stack exec -u 0:0 -w / "+stackName+" test /bin/toybox sh -c 'id -u; pwd; echo \"$1 $2\"' sh -u -w")
+		assert.Equal(t, "0\n/\n-u -w", strings.TrimSpace(out))
+	})
+
+	e2etest.Step(t, "stack exec streams stdin", func(t *testing.T) {
+		out := client.RunStdin(t, "stack exec "+stackName+" test /bin/toybox cat", strings.NewReader("stdin-data\n"))
+		assert.Contains(t, out, "stdin-data")
+	})
+
+	e2etest.Step(t, "stack exec reports the exit code of the command", func(t *testing.T) {
+		err := client.Exec("stack exec " + stackName + " test /bin/toybox sh -c 'exit 42'")
+		var ee *gossh.ExitError
+		require.ErrorAs(t, err, &ee)
+		assert.Equal(t, 42, ee.ExitStatus())
+	})
+
+	e2etest.Step(t, "stack exec with a terminal allocates a TTY and passes TERM", func(t *testing.T) {
+		out, err := client.TryRunPTYTerm(
+			"stack exec --user 0 --workdir / "+stackName+" test /bin/toybox sh -c 'tty; id -u; pwd; echo TERM=$TERM'",
+			"xterm-256color")
+		require.NoError(t, err, "output: %s", out)
+		assert.Contains(t, out, "/dev/pts")
+		assert.Contains(t, strings.ReplaceAll(out, "\r", ""), "0\n/\nTERM=xterm-256color")
+	})
+
+	e2etest.Step(t, "stack exec with a terminal reports the exit code", func(t *testing.T) {
+		_, err := client.TryRunPTY("stack exec " + stackName + " test /bin/toybox sh -c 'exit 7'")
+		var ee *gossh.ExitError
+		require.ErrorAs(t, err, &ee)
+		assert.Equal(t, 7, ee.ExitStatus())
+	})
+
+	e2etest.Step(t, "stack exec validates stack names", func(t *testing.T) {
+		out, err := client.TryRun("stack exec Bad-Name test true", nil)
+		require.Error(t, err)
+		assert.Contains(t, out, "invalid stack name")
 	})
 
 	e2etest.Step(t, "import volume", func(t *testing.T) {
