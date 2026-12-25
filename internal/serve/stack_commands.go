@@ -198,8 +198,8 @@ func stackExecCommand(sess ssh.Session, tr *i18n.Translator) *cli.Command {
 		Usage:     tr.Get("Run a command in a service container"),
 		ArgsUsage: fmt.Sprintf("%s %s", stackNamePlaceholder, stackExecArgsUsage),
 		Description: tr.Get("Runs a command in a running service container.\n" +
-			"Use ssh -t for an interactive session.\n" +
-			"Requires the 'invoke' permission on 'stack/<name>'."),
+			"Use `ssh -t` for an interactive session.\n" +
+			"Requires the `invoke` permission on `stack/<name>`."),
 		Metadata: map[string]any{
 			"examples": []string{
 				"ssh -t server stack exec myapp web sh",

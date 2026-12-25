@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: selenite-controller\n"
-"PO-Revision-Date: 2026-12-22 00:00+0000\n"
+"PO-Revision-Date: 2026-12-25 19:12+0300\n"
 "Last-Translator: The Selenite Authors\n"
 "Language-Team: Russian\n"
 "Language: ru\n"
@@ -283,9 +283,12 @@ msgstr "Запустить команду в контейнере сервиса
 #: internal/serve/stack_commands.go:200
 msgid ""
 "Runs a command in a running service container.\n"
-"Use ssh -t for an interactive session.\n"
-"Requires the 'invoke' permission on 'stack/<name>'."
-msgstr "Запускает команду в работающем контейнере сервиса.\nДля интерактивного режима используйте ssh -t.\nТребует права 'invoke' для 'stack/<name>'."
+"Use `ssh -t` for an interactive session.\n"
+"Requires the `invoke` permission on `stack/<name>`."
+msgstr ""
+"Запускает команду в работающем контейнере сервиса.\n"
+"Для интерактивного режима используйте `ssh -t`.\n"
+"Требует права `invoke` для `stack/<name>`."
 
 #: internal/serve/commands.go:219
 msgid ""
