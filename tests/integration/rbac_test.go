@@ -51,6 +51,7 @@ var protectedCommands = []commandRBACCase{
 	{[]string{"", "stack", "ps", "myapp"}, "stack/myapp", "get"},
 	{[]string{"", "stack", "logs", "myapp"}, "stack/myapp", "get"},
 	{[]string{"", "stack", "exec", "myapp", "web", "true"}, "stack/myapp", "invoke"},
+	{[]string{"", "stack", "show", "myapp"}, "stack/myapp", "read"},
 	// secret
 	{[]string{"", "infra", "secret", "create", "mysecret"}, "infra/secret/mysecret", "create"},
 	{[]string{"", "infra", "secret", "remove", "mysecret"}, "infra/secret/mysecret", "delete"},
@@ -175,4 +176,35 @@ func TestRBACRootBypassesAllChecks(t *testing.T) {
 				"root should not be denied: %v", err)
 		})
 	}
+}
+
+// TestRBACStackConfigReadIsolatedFromGet verifies that the "get" permission of
+// `stack ps` and `stack logs` does not authorize reading the saved compose.yml
+// via `stack show`, even for wildcard stack resources.
+func TestRBACStackConfigReadIsolatedFromGet(t *testing.T) {
+	getCfg := exactPermCfg("alice", "stack/*", "get")
+	ctx := rbacCtx(t, getCfg, "alice")
+
+	// "get" covers the runtime info of every stack...
+	for _, args := range [][]string{
+		{"", "stack", "ps", "myapp"},
+		{"", "stack", "logs", "myapp"},
+	} {
+		err := newTestApp().Run(ctx, args)
+		require.False(t, isRBACDenial(err, "stack/myapp", "get"),
+			"'get' should cover %v: %v", args, err)
+	}
+	// ...but never the saved config.
+	err := newTestApp().Run(ctx, []string{"", "stack", "show", "myapp"})
+	require.True(t, isRBACDenial(err, "stack/myapp", "read"),
+		"'get' must not authorize 'stack show', got: %v", err)
+
+	// The dedicated "read" permission grants the config of its own stack only.
+	ctx = rbacCtx(t, exactPermCfg("alice", "stack/myapp", "read"), "alice")
+	err = newTestApp().Run(ctx, []string{"", "stack", "show", "myapp"})
+	require.False(t, isRBACDenial(err, "stack/myapp", "read"),
+		"'read' should cover 'stack show': %v", err)
+	err = newTestApp().Run(ctx, []string{"", "stack", "show", "other"})
+	require.True(t, isRBACDenial(err, "stack/other", "read"),
+		"'read' on stack/myapp must not cover other stacks, got: %v", err)
 }

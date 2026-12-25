@@ -23,6 +23,7 @@ const (
 	DeleteVerb
 	ListVerb
 	InvokeVerb
+	ReadVerb
 )
 
 func (d AccessVerb) String() string {
@@ -39,6 +40,8 @@ func (d AccessVerb) String() string {
 		return "list"
 	case InvokeVerb:
 		return "invoke"
+	case ReadVerb:
+		return "read"
 	case UnknownVerb:
 		fallthrough
 	default:

@@ -7,6 +7,7 @@ ssh <server> [command [options]]
 - [`stack`](stack.md) — Manage compose stacks
   - [`stack deploy`](stack.md#stack-deploy) — Create or update a stack from stdin (compose.yml)
   - [`stack list`](stack.md#stack-list) — List all stacks
+  - [`stack show`](stack.md#stack-show) — Show the saved compose.yml of a stack
   - [`stack up`](stack.md#stack-up) — Start a stack
   - [`stack down`](stack.md#stack-down) — Stop a stack
   - [`stack remove`](stack.md#stack-remove) — Remove a stack

@@ -24,6 +24,16 @@ List all stacks
 ssh <server> stack list
 ```
 
+## `stack show`
+
+Show the saved compose.yml of a stack
+
+Prints the exact compose.yml saved on the server, including for stopped stacks. Reads the stored file directly without contacting Podman. Requires the separate 'read' permission on the stack: 'get' covers only 'ps' and 'logs'.
+
+```
+ssh <server> stack show <name>
+```
+
 ## `stack up`
 
 Start a stack

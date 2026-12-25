@@ -199,6 +199,25 @@ func (m *Manager) Exec(ctx context.Context, name, service string, command []stri
 	return nil
 }
 
+func (m *Manager) Show(name string, w io.Writer) error {
+	if err := validateName(name); err != nil {
+		return err
+	}
+
+	// name is validated above, so the path cannot escape the stacks dir
+	data, err := os.ReadFile(filepath.Join(m.stackPath(name), "compose.yml")) //gosec:disable G304 -- Expected
+	if err != nil {
+		if os.IsNotExist(err) {
+			return fmt.Errorf("stack %q not found", name)
+		}
+		return fmt.Errorf("read compose.yml: %w", err)
+	}
+	if _, err := w.Write(data); err != nil {
+		return fmt.Errorf("write compose.yml: %w", err)
+	}
+	return nil
+}
+
 func (m *Manager) List() ([]string, error) {
 	entries, err := os.ReadDir(filepath.Join(m.baseDir, StacksSubdir))
 	if err != nil {
