@@ -69,3 +69,33 @@ ssh <server> stack logs <name> [service] [options]
 | Флаг | Описание |
 | --- | --- |
 | `--follow`, `-f` | Следить за выводом журнала |
+
+
+## `stack exec`
+
+Запустить команду в контейнере сервиса
+
+Запускает команду в работающем контейнере сервиса.
+Для интерактивного режима используйте ssh -t.
+Требует права 'invoke' для 'stack/<name>'.
+
+```
+ssh <server> stack exec [options] <name> <service> <command> [args...]
+```
+
+### Параметры
+
+| Флаг | Описание |
+| --- | --- |
+| `--user`, `-u` | Пользователь контейнера (имя или UID[:GID], 0 для root) |
+| `--workdir`, `-w` | Рабочий каталог внутри контейнера |
+
+
+### Примеры
+
+```bash
+ssh -t server stack exec myapp web sh
+ssh -t server stack exec -u postgres myapp db psql
+ssh server stack exec -w /app myapp web npm test
+echo data | ssh server stack exec myapp web cat
+```

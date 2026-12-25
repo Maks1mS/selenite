@@ -6,6 +6,7 @@ package compose
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -139,6 +140,63 @@ func (m *Manager) Logs(ctx context.Context, name string, follow bool, service st
 		args = append(args, service)
 	}
 	return m.run(ctx, w, m.stackPath(name), args...)
+}
+
+type ExecOptions struct {
+	User    string
+	Workdir string
+	Stdin   io.Reader
+	Stdout  io.Writer
+	Stderr  io.Writer
+	// Terminal requires all three streams to point to the PTY slave.
+	Terminal bool
+	Term     string
+}
+
+// Exec returns a wrapped *executil.ExitError for nonzero exit codes.
+func (m *Manager) Exec(ctx context.Context, name, service string, command []string, opts ExecOptions) error {
+	if err := validateName(name); err != nil {
+		return err
+	}
+	if err := validateService(service); err != nil {
+		return err
+	}
+	if len(command) == 0 || command[0] == "" {
+		return errors.New("command is required")
+	}
+
+	args := []string{"exec"}
+	if !opts.Terminal {
+		args = append(args, "-T")
+	}
+	if opts.User != "" {
+		args = append(args, "--user="+opts.User)
+	}
+	if opts.Workdir != "" {
+		args = append(args, "--workdir="+opts.Workdir)
+	}
+	args = append(args, service)
+	args = append(args, command...)
+
+	runOpts := []executil.Option{
+		executil.WithStdin(opts.Stdin),
+		executil.WithStdout(opts.Stdout),
+		executil.WithStderr(opts.Stderr),
+	}
+	if opts.Terminal {
+		runOpts = append(runOpts, executil.WithJobControl())
+	}
+	if opts.Term != "" {
+		runOpts = append(runOpts, executil.WithEnv("TERM", opts.Term))
+	}
+
+	if err := m.runner.Run(ctx, ExecutorBin, slices.Concat([]string{m.stackPath(name)}, args), runOpts...); err != nil {
+		if exitErr := executil.ExitErrorFrom(err); exitErr != nil {
+			return fmt.Errorf("run: %w", exitErr)
+		}
+		return fmt.Errorf("run: %w", err)
+	}
+	return nil
 }
 
 func (m *Manager) List() ([]string, error) {

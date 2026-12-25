@@ -69,3 +69,33 @@ ssh <server> stack logs <name> [service] [options]
 | Flag | Description |
 | --- | --- |
 | `--follow`, `-f` | Follow log output |
+
+
+## `stack exec`
+
+Run a command in a service container
+
+Runs a command in a running service container.
+Use ssh -t for an interactive session.
+Requires the 'invoke' permission on 'stack/<name>'.
+
+```
+ssh <server> stack exec [options] <name> <service> <command> [args...]
+```
+
+### Options
+
+| Flag | Description |
+| --- | --- |
+| `--user`, `-u` | Container user (name or UID[:GID], 0 for root) |
+| `--workdir`, `-w` | Working directory inside the container |
+
+
+### Examples
+
+```bash
+ssh -t server stack exec myapp web sh
+ssh -t server stack exec -u postgres myapp db psql
+ssh server stack exec -w /app myapp web npm test
+echo data | ssh server stack exec myapp web cat
+```

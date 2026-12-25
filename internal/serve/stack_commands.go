@@ -9,14 +9,16 @@ import (
 	"errors"
 	"fmt"
 
+	"charm.land/ssh"
 	"github.com/urfave/cli/v3"
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
 	"altlinux.space/alt-atomic/selenite/internal/compose"
 	"altlinux.space/alt-atomic/selenite/internal/i18n"
+	"altlinux.space/alt-atomic/selenite/internal/sshpty"
 )
 
-func stackCommand(tr *i18n.Translator) *cli.Command {
+func stackCommand(sess ssh.Session, tr *i18n.Translator) *cli.Command {
 	cmd := &cli.Command{
 		Name:  "stack",
 		Usage: tr.Get("Manage compose stacks"),
@@ -28,6 +30,7 @@ func stackCommand(tr *i18n.Translator) *cli.Command {
 			stackRemoveCommand(tr),
 			stackPsCommand(tr),
 			stackLogsCommand(tr),
+			stackExecCommand(sess, tr),
 		},
 	}
 	return cmd
@@ -43,6 +46,18 @@ func requireStackName(tr *i18n.Translator) cli.BeforeFunc {
 	return func(ctx context.Context, c *cli.Command) (context.Context, error) {
 		if c.NArg() == 0 {
 			return ctx, errStackNameRequired(tr)
+		}
+		return ctx, nil
+	}
+}
+
+func requireExecArgs(tr *i18n.Translator) cli.BeforeFunc {
+	return func(ctx context.Context, c *cli.Command) (context.Context, error) {
+		switch {
+		case c.NArg() < 2:
+			return ctx, errors.New(tr.Get("service name required"))
+		case c.NArg() < 3:
+			return ctx, errors.New(tr.Get("command is required"))
 		}
 		return ctx, nil
 	}
@@ -171,6 +186,66 @@ func stackLogsCommand(tr *i18n.Translator) *cli.Command {
 		},
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return compose.NewManager().Logs(ctx, c.Args().Get(0), c.Bool("follow"), c.Args().Get(1), c.Writer)
+		},
+	}
+}
+
+const stackExecArgsUsage = "<service> <command> [args...]"
+
+func stackExecCommand(sess ssh.Session, tr *i18n.Translator) *cli.Command {
+	return &cli.Command{
+		Name:      "exec",
+		Usage:     tr.Get("Run a command in a service container"),
+		ArgsUsage: fmt.Sprintf("%s %s", stackNamePlaceholder, stackExecArgsUsage),
+		Description: tr.Get("Runs a command in a running service container.\n" +
+			"Use ssh -t for an interactive session.\n" +
+			"Requires the 'invoke' permission on 'stack/<name>'."),
+		Metadata: map[string]any{
+			"examples": []string{
+				"ssh -t server stack exec myapp web sh",
+				"ssh -t server stack exec -u postgres myapp db psql",
+				"ssh server stack exec -w /app myapp web npm test",
+				"echo data | ssh server stack exec myapp web cat",
+			},
+		},
+		StopOnNthArg: new(1),
+		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "user", Aliases: []string{"u"}, Usage: tr.Get("Container user (name or UID[:GID], 0 for root)")},
+			&cli.StringFlag{Name: "workdir", Aliases: []string{"w"}, Usage: tr.Get("Working directory inside the container")},
+		},
+		Before: beforeChecks(
+			requireStackName(tr),
+			requireExecArgs(tr),
+			requirePermission(tr, "stack/{0}", access.InvokeVerb),
+		),
+		Action: func(ctx context.Context, c *cli.Command) error {
+			args := c.Args().Slice()
+			name, service, command := args[0], args[1], args[2:]
+
+			tty := sshpty.Attach(sess)
+			if tty != nil {
+				defer tty.Close()
+			}
+			ctx, cancel := sshpty.NotifyContext(ctx, sess)
+			defer cancel()
+
+			opts := compose.ExecOptions{
+				Stdin:  c.Reader,
+				Stdout: c.Writer,
+				Stderr: c.ErrWriter,
+			}
+			if tty != nil {
+				opts = compose.ExecOptions{
+					Stdin:    tty.File,
+					Stdout:   tty.File,
+					Stderr:   tty.File,
+					Terminal: true,
+					Term:     tty.Term,
+				}
+			}
+			opts.User = c.String("user")
+			opts.Workdir = c.String("workdir")
+			return compose.NewManager().Exec(ctx, name, service, command, opts)
 		},
 	}
 }

@@ -12,6 +12,7 @@ ssh <server> [command [options]]
   - [`stack remove`](stack.md#stack-remove) — Удалить стек
   - [`stack ps`](stack.md#stack-ps) — Показать состояние контейнеров стека
   - [`stack logs`](stack.md#stack-logs) — Показать журналы стека
+  - [`stack exec`](stack.md#stack-exec) — Запустить команду в контейнере сервиса
 - [`infra`](infra.md) — Управление секретами, томами, сетями и образами
   - [`infra secret`](infra.md#infra-secret) — Управление секретами podman
     - [`infra secret create`](infra.md#infra-secret-create) — Создать секрет из stdin

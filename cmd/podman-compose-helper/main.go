@@ -24,6 +24,7 @@ var allowedSubcommands = map[string]struct{}{
 	"ps":   {},
 	"logs": {},
 	"pull": {},
+	"exec": {},
 }
 
 func main() {
@@ -57,10 +58,18 @@ func main() {
 		"PYTHONUNBUFFERED", "1",
 	)
 
-	args := append([]string{"podman-compose", subcommand}, extra...)
+	args := composeArgs(subcommand, extra, os.Getenv("TERM"))
 	if err := syscall.Exec(podmanCompose, args, env); err != nil { //nolint:gosec // podmanCompose is a const, subcommand is allow-listed
 		cmdutils.Fatal("exec: %v\n", err)
 	}
+}
+
+func composeArgs(subcommand string, extra []string, term string) []string {
+	args := []string{"podman-compose", subcommand}
+	if subcommand == "exec" && term != "" {
+		args = append(args, "--env", "TERM="+term)
+	}
+	return append(args, extra...)
 }
 
 // setEnv returns env with key set to value, replacing any existing entry.

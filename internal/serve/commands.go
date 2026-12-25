@@ -73,7 +73,7 @@ func subCmdHelpTemplate(tr *i18n.Translator, path string) string {
 {{wrap .Description 0}}{{end}}
 
 %s
-   ssh <server> `+path+`{{if .VisibleCommands}} <command> [command options]{{end}}{{if .ArgsUsage}} {{.ArgsUsage}}{{end}}{{if .VisibleFlags}} [options]{{end}}
+   ssh <server> `+path+`{{if .VisibleCommands}} <command> [command options]{{end}}{{if and .VisibleFlags .StopOnNthArg}} [options]{{end}}{{if .ArgsUsage}} {{.ArgsUsage}}{{end}}{{if and .VisibleFlags (not .StopOnNthArg)}} [options]{{end}}
 {{- if .VisibleCommands}}
 
 %s{{range .VisibleCommands}}
@@ -84,10 +84,16 @@ func subCmdHelpTemplate(tr *i18n.Translator, path string) string {
 %s{{range .VisibleFlags}}
    {{wrap .String 6}}{{end}}
 {{- end}}
+{{- with .Metadata.examples}}
+
+%s{{range .}}
+   {{.}}{{end}}
+{{- end}}
 `,
 		tr.Get("USAGE:"),
 		tr.Get("COMMANDS:"),
 		tr.Get("OPTIONS:"),
+		tr.Get("EXAMPLES:"),
 	)
 }
 
@@ -127,7 +133,7 @@ func AppCmd(sess ssh.Session) *cli.Command {
 		Usage:                         tr.Get("Immutable server OS for managing podman compose stacks"),
 		CustomRootCommandHelpTemplate: helpTemplate(tr),
 		Commands: []*cli.Command{
-			stackCommand(tr),
+			stackCommand(sess, tr),
 			infraCommand(tr),
 			machineCommands(tr),
 			debugCommand(sess, tr),

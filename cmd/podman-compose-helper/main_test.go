@@ -44,3 +44,58 @@ func TestSetEnv(t *testing.T) {
 		})
 	}
 }
+
+func TestExecIsAllowed(t *testing.T) {
+	t.Parallel()
+
+	_, ok := allowedSubcommands["exec"]
+	assert.True(t, ok)
+}
+
+func TestComposeArgs(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		subcommand string
+		extra      []string
+		term       string
+		want       []string
+	}{
+		{
+			name:       "up is unchanged",
+			subcommand: "up",
+			extra:      []string{"-d"},
+			want:       []string{"podman-compose", "up", "-d"},
+		},
+		{
+			name:       "exec passes TERM into the container",
+			subcommand: "exec",
+			extra:      []string{"-T", "web", "sh", "-c", "echo hi"},
+			term:       "xterm-256color",
+			want:       []string{"podman-compose", "exec", "--env", "TERM=xterm-256color", "-T", "web", "sh", "-c", "echo hi"},
+		},
+		{
+			name:       "exec without TERM keeps arguments",
+			subcommand: "exec",
+			extra:      []string{"web", "ls", "-la"},
+			want:       []string{"podman-compose", "exec", "web", "ls", "-la"},
+		},
+		{
+			name:       "TERM is ignored for other subcommands",
+			subcommand: "logs",
+			extra:      []string{"-f"},
+			term:       "xterm",
+			want:       []string{"podman-compose", "logs", "-f"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			got := composeArgs(tt.subcommand, tt.extra, tt.term)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}

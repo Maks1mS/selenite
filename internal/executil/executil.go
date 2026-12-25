@@ -6,11 +6,15 @@ package executil
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 )
 
 type Option func(*exec.Cmd)
@@ -22,6 +26,56 @@ func WithStdin(r io.Reader) Option          { return func(c *exec.Cmd) { c.Stdin
 func WithDir(dir string) Option             { return func(c *exec.Cmd) { c.Dir = dir } }
 func WithEnv(k, v string) Option {
 	return func(c *exec.Cmd) { c.Env = append(c.Environ(), k+"="+v) }
+}
+
+// WithJobControl sets stdin as the controlling terminal of a new session.
+func WithJobControl() Option {
+	return func(c *exec.Cmd) {
+		c.SysProcAttr = &syscall.SysProcAttr{
+			Setsid:  true,
+			Setctty: true,
+			Ctty:    0,
+		}
+		// Cancel the entire process group, including child processes.
+		c.Cancel = func() error {
+			if c.Process == nil {
+				return nil
+			}
+			if err := syscall.Kill(-c.Process.Pid, syscall.SIGKILL); err != nil && !errors.Is(err, syscall.ESRCH) {
+				return fmt.Errorf("kill process group: %w", err)
+			}
+			return nil
+		}
+	}
+}
+
+type ExitError struct {
+	Code int
+}
+
+func (e *ExitError) Error() string {
+	return "exit status " + strconv.Itoa(e.Code)
+}
+
+// ExitErrorFrom maps signal N to exit code 128+N.
+func ExitErrorFrom(err error) *ExitError {
+	if err == nil {
+		return nil
+	}
+	if exitErr, ok := errors.AsType[*ExitError](err); ok {
+		return exitErr
+	}
+	var cmdErr *exec.ExitError
+	if !errors.As(err, &cmdErr) {
+		return nil
+	}
+	if code := cmdErr.ExitCode(); code >= 0 {
+		return &ExitError{Code: code}
+	}
+	if status, ok := cmdErr.Sys().(syscall.WaitStatus); ok && status.Signaled() {
+		return &ExitError{Code: 128 + int(status.Signal())}
+	}
+	return &ExitError{Code: 1}
 }
 
 // maxErrorOutput limits how much command output is kept for error messages.
@@ -40,6 +94,7 @@ func (ExecRunner) Run(ctx context.Context, name string, args []string, opts ...O
 	for _, o := range opts {
 		o(cmd)
 	}
+	detachStdin(cmd)
 
 	out := &tailBuffer{max: maxErrorOutput}
 	if cmd.Stdout == nil {
@@ -56,6 +111,27 @@ func (ExecRunner) Run(ctx context.Context, name string, args []string, opts ...O
 		return fmt.Errorf("exec %s: %w", name, err)
 	}
 	return nil
+}
+
+// Copy stdin separately so cmd.Wait can return while the SSH channel is still open.
+func detachStdin(cmd *exec.Cmd) {
+	r := cmd.Stdin
+	if r == nil {
+		return
+	}
+	if _, isFile := r.(*os.File); isFile {
+		return
+	}
+	cmd.Stdin = nil
+	w, err := cmd.StdinPipe()
+	if err != nil {
+		cmd.Stdin = r
+		return
+	}
+	go func() {
+		_, _ = io.Copy(w, r)
+		_ = w.Close()
+	}()
 }
 
 // tailBuffer keeps the last max bytes of everything written to it, dropping

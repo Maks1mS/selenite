@@ -7,8 +7,10 @@ package compose
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -21,6 +23,7 @@ import (
 type runCall struct {
 	name string
 	args []string
+	opts []executil.Option
 }
 
 type mockRunner struct {
@@ -28,9 +31,18 @@ type mockRunner struct {
 	err   error
 }
 
-func (m *mockRunner) Run(_ context.Context, name string, args []string, _ ...executil.Option) error {
-	m.calls = append(m.calls, runCall{name, args})
+func (m *mockRunner) Run(_ context.Context, name string, args []string, opts ...executil.Option) error {
+	m.calls = append(m.calls, runCall{name: name, args: args, opts: opts})
 	return m.err
+}
+
+func applyOpts(t *testing.T, opts []executil.Option) *exec.Cmd {
+	t.Helper()
+	cmd := exec.Command("/bin/true") //nolint:gosec // G204: fixed command in test
+	for _, o := range opts {
+		o(cmd)
+	}
+	return cmd
 }
 
 func newTestManager(t *testing.T, runner *mockRunner) *Manager {
@@ -245,5 +257,103 @@ func TestList(t *testing.T) {
 		names, err := m.List()
 		require.NoError(t, err)
 		require.Empty(t, names)
+	})
+}
+
+func TestExec(t *testing.T) {
+	t.Run("invalid stack name", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		err := m.Exec(context.Background(), "Bad Name", "web", []string{"true"}, ExecOptions{})
+		require.ErrorContains(t, err, "invalid stack name")
+		require.Empty(t, r.calls)
+	})
+
+	t.Run("invalid service name", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		err := m.Exec(context.Background(), "mystack", "bad service", []string{"true"}, ExecOptions{})
+		require.ErrorContains(t, err, "invalid service name")
+		require.Empty(t, r.calls)
+	})
+
+	t.Run("missing command", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		err := m.Exec(context.Background(), "mystack", "web", nil, ExecOptions{})
+		require.ErrorContains(t, err, "command is required")
+		err = m.Exec(context.Background(), "mystack", "web", []string{""}, ExecOptions{})
+		require.ErrorContains(t, err, "command is required")
+		require.Empty(t, r.calls)
+	})
+
+	t.Run("non-terminal runs with -T and keeps command arguments", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		stdin := strings.NewReader("input")
+		var stdout, stderr strings.Builder
+
+		err := m.Exec(context.Background(), "mystack", "web",
+			[]string{"sh", "-c", "echo hi", "--color=auto"},
+			ExecOptions{User: "0:0", Workdir: "/tmp", Stdin: stdin, Stdout: &stdout, Stderr: &stderr})
+		require.NoError(t, err)
+
+		require.Len(t, r.calls, 1)
+		require.Equal(t, ExecutorBin, r.calls[0].name)
+		require.Equal(t,
+			[]string{m.stackPath("mystack"), "exec", "-T", "--user=0:0", "--workdir=/tmp", "web", "sh", "-c", "echo hi", "--color=auto"},
+			r.calls[0].args)
+
+		cmd := applyOpts(t, r.calls[0].opts)
+		require.Equal(t, stdin, cmd.Stdin)
+		require.Equal(t, &stdout, cmd.Stdout)
+		require.Equal(t, &stderr, cmd.Stderr)
+		require.Nil(t, cmd.SysProcAttr)
+		require.Empty(t, cmd.Env)
+	})
+
+	t.Run("terminal runs with job control and TERM", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		stdin := strings.NewReader("tty")
+		var stdout, stderr strings.Builder
+
+		err := m.Exec(context.Background(), "mystack", "web", []string{"sh"},
+			ExecOptions{
+				Stdin: stdin, Stdout: &stdout, Stderr: &stderr,
+				Terminal: true, Term: "xterm-256color",
+			})
+		require.NoError(t, err)
+
+		require.Len(t, r.calls, 1)
+		require.Equal(t,
+			[]string{m.stackPath("mystack"), "exec", "web", "sh"},
+			r.calls[0].args)
+
+		cmd := applyOpts(t, r.calls[0].opts)
+		require.NotNil(t, cmd.SysProcAttr)
+		require.True(t, cmd.SysProcAttr.Setsid)
+		require.True(t, cmd.SysProcAttr.Setctty)
+		require.Contains(t, cmd.Env, "TERM=xterm-256color")
+	})
+
+	t.Run("process exit status becomes ExitError", func(t *testing.T) {
+		runErr := exec.Command("/bin/sh", "-c", "exit 5").Run() //nolint:gosec // G204: fixed command in test
+		require.Error(t, runErr)
+
+		r := &mockRunner{err: fmt.Errorf("exec %s: %w", ExecutorBin, runErr)}
+		m := newTestManager(t, r)
+		err := m.Exec(context.Background(), "mystack", "web", []string{"false"}, ExecOptions{})
+		require.Equal(t, &executil.ExitError{Code: 5}, executil.ExitErrorFrom(err))
+		require.ErrorAs(t, err, new(*executil.ExitError))
+	})
+
+	t.Run("other errors are wrapped", func(t *testing.T) {
+		runErr := errors.New("fork/exec: no such file or directory")
+		r := &mockRunner{err: runErr}
+		m := newTestManager(t, r)
+		err := m.Exec(context.Background(), "mystack", "web", []string{"true"}, ExecOptions{})
+		require.ErrorIs(t, err, runErr)
+		require.Nil(t, executil.ExitErrorFrom(err))
 	})
 }

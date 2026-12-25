@@ -18,8 +18,12 @@ msgstr ""
 msgid "Apply machine config from stdin"
 msgstr ""
 
-#: internal/serve/commands.go:65 internal/serve/commands.go:89
+#: internal/serve/commands.go:65 internal/serve/commands.go:94
 msgid "COMMANDS:"
+msgstr ""
+
+#: internal/serve/stack_commands.go:213
+msgid "Container user (name or UID[:GID], 0 for root)"
 msgstr ""
 
 #: internal/serve/network_commands.go:60
@@ -30,7 +34,7 @@ msgstr ""
 msgid "Create a secret from stdin"
 msgstr ""
 
-#: internal/serve/stack_commands.go:54
+#: internal/serve/stack_commands.go:69
 msgid "Create or update a stack from stdin (compose.yml)"
 msgstr ""
 
@@ -38,7 +42,7 @@ msgstr ""
 msgid "Creates the volume if it does not exist."
 msgstr ""
 
-#: tools/docs-generator/main.go:118
+#: tools/docs-generator/main.go:119
 msgid "Description"
 msgstr ""
 
@@ -46,23 +50,31 @@ msgstr ""
 msgid "Driver to manage the network"
 msgstr ""
 
+#: internal/serve/commands.go:96
+msgid "EXAMPLES:"
+msgstr ""
+
 #: internal/serve/network_commands.go:82
 msgid "Enable IPv6 networking"
 msgstr ""
 
-#: internal/serve/serve.go:179
+#: internal/serve/serve.go:194
 msgid "Error: %s"
+msgstr ""
+
+#: tools/docs-generator/main.go:127
+msgid "Examples"
 msgstr ""
 
 #: internal/serve/infra_commands.go:72
 msgid "Export a volume to stdout as a zstd stream"
 msgstr ""
 
-#: tools/docs-generator/main.go:118
+#: tools/docs-generator/main.go:119
 msgid "Flag"
 msgstr ""
 
-#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:169
+#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:184
 msgid "Follow log output"
 msgstr ""
 
@@ -70,11 +82,11 @@ msgstr ""
 msgid "Gateway for the subnet"
 msgstr ""
 
-#: internal/serve/serve.go:210
+#: internal/serve/serve.go:225
 msgid "I don't know who you are!"
 msgstr ""
 
-#: internal/serve/commands.go:127
+#: internal/serve/commands.go:133
 msgid "Immutable server OS for managing podman compose stacks"
 msgstr ""
 
@@ -86,7 +98,7 @@ msgstr ""
 msgid "Inspect a network"
 msgstr ""
 
-#: internal/serve/stack_commands.go:71
+#: internal/serve/stack_commands.go:86
 msgid "List all stacks"
 msgstr ""
 
@@ -110,7 +122,7 @@ msgstr ""
 msgid "Load a container image from an image archive on stdin"
 msgstr ""
 
-#: internal/serve/stack_commands.go:22
+#: internal/serve/stack_commands.go:24
 msgid "Manage compose stacks"
 msgstr ""
 
@@ -142,7 +154,7 @@ msgstr ""
 msgid "Manage secrets, volumes, networks and images"
 msgstr ""
 
-#: tools/docs-generator/main.go:83
+#: tools/docs-generator/main.go:84
 msgid "Notation"
 msgstr ""
 
@@ -150,11 +162,11 @@ msgstr ""
 msgid "Number of lines to show (-1 for all)"
 msgstr ""
 
-#: internal/serve/commands.go:90
+#: internal/serve/commands.go:95
 msgid "OPTIONS:"
 msgstr ""
 
-#: tools/docs-generator/main.go:117 tools/docs-generator/main.go:86
+#: tools/docs-generator/main.go:118 tools/docs-generator/main.go:87
 msgid "Options"
 msgstr ""
 
@@ -166,7 +178,7 @@ msgstr ""
 msgid "Print human readable timestamps"
 msgstr ""
 
-#: internal/serve/commands.go:252
+#: internal/serve/commands.go:258
 msgid "Provision the machine on first boot"
 msgstr ""
 
@@ -195,7 +207,7 @@ msgstr ""
 msgid "Reboot the machine"
 msgstr ""
 
-#: internal/serve/commands.go:253
+#: internal/serve/commands.go:259
 msgid ""
 "Registers the SSH public key of the connecting user as the initial root "
 "user. Only available before the machine has been provisioned."
@@ -213,7 +225,7 @@ msgstr ""
 msgid "Remove a secret"
 msgstr ""
 
-#: internal/serve/stack_commands.go:129
+#: internal/serve/stack_commands.go:144
 msgid "Remove a stack"
 msgstr ""
 
@@ -249,13 +261,24 @@ msgstr ""
 msgid "Run 'ssh <server> help <command>' for more information about a command."
 msgstr ""
 
-#: internal/serve/commands.go:213
+#: internal/serve/stack_commands.go:198
+msgid "Run a command in a service container"
+msgstr ""
+
+#: internal/serve/stack_commands.go:200
+msgid ""
+"Runs a command in a running service container.\n"
+"Use ssh -t for an interactive session.\n"
+"Requires the 'invoke' permission on 'stack/<name>'."
+msgstr ""
+
+#: internal/serve/commands.go:219
 msgid ""
 "Runs the given image in a privileged container with the host root filesystem "
 "mounted at /host."
 msgstr ""
 
-#: tools/docs-generator/main.go:78
+#: tools/docs-generator/main.go:79
 msgid "SSH command reference"
 msgstr ""
 
@@ -263,7 +286,7 @@ msgstr ""
 msgid "Selenite is an immutable server OS built around podman compose stacks."
 msgstr ""
 
-#: internal/serve/commands.go:99
+#: internal/serve/commands.go:105
 msgid "Show help for a command"
 msgstr ""
 
@@ -275,11 +298,11 @@ msgstr ""
 msgid "Show machine info"
 msgstr ""
 
-#: internal/serve/stack_commands.go:144
+#: internal/serve/stack_commands.go:159
 msgid "Show stack container status"
 msgstr ""
 
-#: internal/serve/stack_commands.go:159
+#: internal/serve/stack_commands.go:174
 msgid "Show stack logs"
 msgstr ""
 
@@ -297,15 +320,15 @@ msgid ""
 "it."
 msgstr ""
 
-#: internal/serve/commands.go:211
+#: internal/serve/commands.go:217
 msgid "Start a privileged debug container"
 msgstr ""
 
-#: internal/serve/stack_commands.go:93
+#: internal/serve/stack_commands.go:108
 msgid "Start a stack"
 msgstr ""
 
-#: internal/serve/stack_commands.go:111
+#: internal/serve/stack_commands.go:126
 msgid "Stop a stack"
 msgstr ""
 
@@ -323,7 +346,7 @@ msgid ""
 "apply it."
 msgstr ""
 
-#: internal/serve/commands.go:64 internal/serve/commands.go:88
+#: internal/serve/commands.go:64 internal/serve/commands.go:93
 msgid "USAGE:"
 msgstr ""
 
@@ -335,37 +358,45 @@ msgstr ""
 msgid "Wait for new messages"
 msgstr ""
 
-#: internal/serve/stack_commands.go:56
+#: internal/serve/stack_commands.go:214
+msgid "Working directory inside the container"
+msgstr ""
+
+#: internal/serve/stack_commands.go:71
 msgid ""
 "Writes the compose.yml read from stdin and brings the stack up. If the stack "
 "already exists, it is updated in place."
 msgstr ""
 
-#: tools/docs-generator/main.go:85
+#: tools/docs-generator/main.go:86
 msgid "`...` — the argument may be repeated"
 msgstr ""
 
-#: tools/docs-generator/main.go:84
+#: tools/docs-generator/main.go:85
 msgid "`<name>` — required argument, `[name]` — optional argument"
 msgstr ""
 
-#: tools/docs-generator/main.go:86
+#: tools/docs-generator/main.go:87
 msgid "`[options]` — the flags listed under %s"
 msgstr ""
 
-#: internal/serve/commands.go:190
+#: internal/serve/stack_commands.go:60
+msgid "command is required"
+msgstr ""
+
+#: internal/serve/commands.go:196
 msgid "command not found: %s"
 msgstr ""
 
-#: tools/docs-generator/main.go:160
+#: tools/docs-generator/main.go:169
 msgid "default: %s"
 msgstr ""
 
-#: internal/serve/stack_commands.go:76
+#: internal/serve/stack_commands.go:91
 msgid "failed to list stacks"
 msgstr ""
 
-#: internal/serve/commands.go:225
+#: internal/serve/commands.go:231
 msgid "image is required"
 msgstr ""
 
@@ -381,27 +412,27 @@ msgstr ""
 msgid "network name required"
 msgstr ""
 
-#: internal/serve/stack_commands.go:79
+#: internal/serve/stack_commands.go:94
 msgid "no stacks deployed"
 msgstr ""
 
-#: internal/serve/commands.go:282
+#: internal/serve/commands.go:288
 msgid "permission denied: %s %s"
 msgstr ""
 
-#: internal/serve/commands.go:150
+#: internal/serve/commands.go:156
 msgid "provision mode: only 'provision' command is allowed"
 msgstr ""
 
-#: internal/serve/commands.go:258
+#: internal/serve/commands.go:264
 msgid "provision: machine is already provisioned"
 msgstr ""
 
-#: internal/serve/commands.go:279
+#: internal/serve/commands.go:285
 msgid "rbac error"
 msgstr ""
 
-#: internal/serve/commands.go:217 internal/serve/commands.go:221
+#: internal/serve/commands.go:223 internal/serve/commands.go:227
 msgid "requires an active PTY"
 msgstr ""
 
@@ -409,7 +440,11 @@ msgstr ""
 msgid "secret name required"
 msgstr ""
 
-#: internal/serve/stack_commands.go:39
+#: internal/serve/stack_commands.go:58
+msgid "service name required"
+msgstr ""
+
+#: internal/serve/stack_commands.go:42
 msgid "stack name required"
 msgstr ""
 
