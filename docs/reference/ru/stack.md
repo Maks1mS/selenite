@@ -24,6 +24,16 @@ ssh <server> stack deploy <name>
 ssh <server> stack list
 ```
 
+## `stack show`
+
+Показать сохранённый compose.yml стека
+
+Выводит точный compose.yml, сохранённый на сервере, в том числе для остановленных стеков. Читает сохранённый файл напрямую, не обращаясь к Podman. Требует отдельное право 'read' на стек: 'get' покрывает только 'ps' и 'logs'.
+
+```
+ssh <server> stack show <name>
+```
+
 ## `stack up`
 
 Запустить стек

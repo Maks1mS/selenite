@@ -72,6 +72,11 @@ func TestStack(t *testing.T) {
 		require.Contains(t, out, stackName)
 	})
 
+	e2etest.Step(t, "show returns the saved compose.yml exactly", func(t *testing.T) {
+		out := client.Run(t, "stack show "+stackName)
+		assert.Equal(t, testComposeYAML, out)
+	})
+
 	e2etest.Step(t, "stack logs returns output", func(t *testing.T) {
 		// Give the container a moment to emit the startup log line.
 		time.Sleep(2 * time.Second)
@@ -163,6 +168,12 @@ func TestStack(t *testing.T) {
 		)
 		require.NoError(t, err)
 		require.Equal(t, buf.Bytes(), volumeData)
+	})
+
+	e2etest.Step(t, "show works for a stopped stack", func(t *testing.T) {
+		client.Run(t, "stack down "+stackName)
+		out := client.Run(t, "stack show "+stackName)
+		assert.Equal(t, testComposeYAML, out)
 	})
 
 	e2etest.Step(t, "remove removes stack", func(t *testing.T) {

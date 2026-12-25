@@ -99,6 +99,83 @@ func TestNewEnforcerWildcardResourceMatch(t *testing.T) {
 	deny(t, e, "alice", "stack/myapp", "delete") // wrong verb
 }
 
+func TestAccessVerbString(t *testing.T) {
+	require.Equal(t, "unknown", UnknownVerb.String())
+	require.Equal(t, "get", GetVerb.String())
+	require.Equal(t, "create", CreateVerb.String())
+	require.Equal(t, "update", UpdateVerb.String())
+	require.Equal(t, "delete", DeleteVerb.String())
+	require.Equal(t, "list", ListVerb.String())
+	require.Equal(t, "invoke", InvokeVerb.String())
+	require.Equal(t, "read", ReadVerb.String())
+}
+
+func TestNewEnforcerStackConfigReadIsolation(t *testing.T) {
+	// Reading the saved compose.yml uses the "read" verb, which is separate
+	// from the "get" verb of `stack ps` and `stack logs`.
+	t.Run("get does not cover read", func(t *testing.T) {
+		r := role("operator", rules([]string{"stack/*"}, []string{"get"}))
+		e := mustEnforcer(t, cfg([]v1.Role{r}, []v1.User{user("alice", "operator")}))
+
+		allow(t, e, "alice", "stack/myapp", "get")
+		deny(t, e, "alice", "stack/myapp", "read")
+	})
+
+	t.Run("read does not cover get", func(t *testing.T) {
+		r := role("auditor", rules([]string{"stack/myapp"}, []string{"read"}))
+		e := mustEnforcer(t, cfg([]v1.Role{r}, []v1.User{user("alice", "auditor")}))
+
+		allow(t, e, "alice", "stack/myapp", "read")
+		deny(t, e, "alice", "stack/myapp", "get")
+	})
+
+	t.Run("read is scoped per stack", func(t *testing.T) {
+		r := role("auditor", rules([]string{"stack/myapp"}, []string{"read"}))
+		e := mustEnforcer(t, cfg([]v1.Role{r}, []v1.User{user("alice", "auditor")}))
+
+		allow(t, e, "alice", "stack/myapp", "read")
+		deny(t, e, "alice", "stack/other", "read")
+	})
+}
+
+func TestNewEnforcerWildcardVerbMatch(t *testing.T) {
+	t.Run("verb wildcard covers read", func(t *testing.T) {
+		r := role("rootish", rules([]string{"stack/myapp"}, []string{"*"}))
+		e := mustEnforcer(t, cfg([]v1.Role{r}, []v1.User{user("alice", "rootish")}))
+
+		allow(t, e, "alice", "stack/myapp", "read")
+		allow(t, e, "alice", "stack/myapp", "get")
+	})
+
+	t.Run("verb prefix wildcard covers matching verbs only", func(t *testing.T) {
+		r := role("refixer", rules([]string{"stack/myapp"}, []string{"rea*"}))
+		e := mustEnforcer(t, cfg([]v1.Role{r}, []v1.User{user("alice", "refixer")}))
+
+		allow(t, e, "alice", "stack/myapp", "read")
+		deny(t, e, "alice", "stack/myapp", "get")
+	})
+}
+
+func TestNewEnforcerWildcardResourceSemantics(t *testing.T) {
+	r := role("auditor", rules([]string{"stack/*"}, []string{"read"}))
+	e := mustEnforcer(t, cfg([]v1.Role{r}, []v1.User{user("alice", "auditor")}))
+
+	// "stack/*" covers every stack name...
+	allow(t, e, "alice", "stack/anything", "read")
+	allow(t, e, "alice", "stack/myapp-prod", "read")
+	// ...but not the bare "stack" resource used by `stack list`.
+	deny(t, e, "alice", "stack", "read")
+
+	p := role("prefix", rules([]string{"stack/my*"}, []string{"read"}))
+	e = mustEnforcer(t, cfg([]v1.Role{p}, []v1.User{user("bob", "prefix")}))
+
+	// A pattern matches everything after its "*".
+	allow(t, e, "bob", "stack/my", "read")
+	allow(t, e, "bob", "stack/myapp", "read")
+	allow(t, e, "bob", "stack/myapp-prod", "read")
+	deny(t, e, "bob", "stack/other", "read")
+}
+
 func TestNewEnforcerMultipleRoles(t *testing.T) {
 	reader := role("reader", rules([]string{"stack"}, []string{"list"}))
 	deployer := role("deployer", rules([]string{"stack/*"}, []string{"create"}))

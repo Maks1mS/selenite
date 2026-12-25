@@ -229,6 +229,78 @@ func TestLogs(t *testing.T) {
 	}
 }
 
+func TestShow(t *testing.T) {
+	t.Run("invalid name", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		err := m.Show("Bad Name", io.Discard)
+		require.ErrorContains(t, err, "invalid stack name")
+		require.Empty(t, r.calls)
+	})
+
+	t.Run("path traversal name is rejected", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		err := m.Show("../../etc", io.Discard)
+		require.ErrorContains(t, err, "invalid stack name")
+		require.Empty(t, r.calls)
+	})
+
+	t.Run("writes saved compose.yml exactly", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		content := "services:\n  web:\n    image: nginx # keep comments\n\n"
+		stacksDir := filepath.Join(m.baseDir, StacksSubdir)
+		require.NoError(t, os.MkdirAll(filepath.Join(stacksDir, "mystack"), 0o750))
+		require.NoError(t, os.WriteFile(filepath.Join(stacksDir, "mystack", "compose.yml"), []byte(content), 0o640)) //gosec:disable G306 -- Expected
+
+		out := &strings.Builder{}
+		err := m.Show("mystack", out)
+		require.NoError(t, err)
+		require.Equal(t, content, out.String())
+		// show never runs Podman
+		require.Empty(t, r.calls)
+	})
+
+	t.Run("does not add a trailing newline", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		content := "services: {}"
+		stacksDir := filepath.Join(m.baseDir, StacksSubdir)
+		require.NoError(t, os.MkdirAll(filepath.Join(stacksDir, "mystack"), 0o750))
+		require.NoError(t, os.WriteFile(filepath.Join(stacksDir, "mystack", "compose.yml"), []byte(content), 0o640)) //gosec:disable G306 -- Expected
+
+		out := &strings.Builder{}
+		require.NoError(t, m.Show("mystack", out))
+		require.Equal(t, content, out.String())
+	})
+
+	t.Run("stack does not exist", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		err := m.Show("nosuch", io.Discard)
+		require.ErrorContains(t, err, `stack "nosuch" not found`)
+		require.Empty(t, r.calls)
+	})
+
+	t.Run("write error is propagated", func(t *testing.T) {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		stacksDir := filepath.Join(m.baseDir, StacksSubdir)
+		require.NoError(t, os.MkdirAll(filepath.Join(stacksDir, "mystack"), 0o750))
+		require.NoError(t, os.WriteFile(filepath.Join(stacksDir, "mystack", "compose.yml"), []byte("x"), 0o640)) //gosec:disable G306 -- Expected
+
+		err := m.Show("mystack", errWriter{})
+		require.ErrorContains(t, err, "write compose.yml")
+	})
+}
+
+type errWriter struct{}
+
+func (errWriter) Write([]byte) (int, error) {
+	return 0, errors.New("broken pipe")
+}
+
 func TestList(t *testing.T) {
 	t.Run("stacks dir does not exist", func(t *testing.T) {
 		m := newTestManager(t, &mockRunner{})
