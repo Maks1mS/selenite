@@ -64,7 +64,7 @@ func TestHelpGroupListsSubcommands(t *testing.T) {
 	require.Contains(t, out, "ssh <server> stack <command> [command options]")
 	require.Contains(t, out, "COMMANDS:")
 	require.Contains(t, out, "Create or update a stack from stdin (compose.yml)")
-	require.Contains(t, out, "Show the saved compose.yml of a stack")
+	require.Contains(t, out, "Show stack configuration (compose.yml)")
 	require.Contains(t, out, "Show stack logs")
 }
 
@@ -142,7 +142,7 @@ func TestHelpIsTranslated(t *testing.T) {
 	out = runHelpLang(t, "ru_RU.UTF-8", "help", "stack")
 	require.Contains(t, out, "stack — Управление стеками compose")
 	require.Contains(t, out, "Создать или обновить стек из stdin (compose.yml)")
-	require.Contains(t, out, "Показать сохранённый compose.yml стека")
+	require.Contains(t, out, "Показать конфигурацию стека (compose.yml)")
 }
 
 func TestHelpUnknownCommandIsTranslated(t *testing.T) {

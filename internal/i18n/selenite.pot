@@ -22,7 +22,7 @@ msgstr ""
 msgid "COMMANDS:"
 msgstr ""
 
-#: internal/serve/stack_commands.go:232
+#: internal/serve/stack_commands.go:229
 msgid "Container user (name or UID[:GID], 0 for root)"
 msgstr ""
 
@@ -74,7 +74,7 @@ msgstr ""
 msgid "Flag"
 msgstr ""
 
-#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:203
+#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:200
 msgid "Follow log output"
 msgstr ""
 
@@ -178,14 +178,6 @@ msgstr ""
 msgid "Print human readable timestamps"
 msgstr ""
 
-#: internal/serve/stack_commands.go:111
-msgid ""
-"Prints the exact compose.yml saved on the server, including for stopped "
-"stacks. Reads the stored file directly without contacting Podman. Requires "
-"the separate 'read' permission on the stack: 'get' covers only 'ps' and "
-"'logs'."
-msgstr ""
-
 #: internal/serve/commands.go:258
 msgid "Provision the machine on first boot"
 msgstr ""
@@ -233,7 +225,7 @@ msgstr ""
 msgid "Remove a secret"
 msgstr ""
 
-#: internal/serve/stack_commands.go:163
+#: internal/serve/stack_commands.go:160
 msgid "Remove a stack"
 msgstr ""
 
@@ -269,11 +261,11 @@ msgstr ""
 msgid "Run 'ssh <server> help <command>' for more information about a command."
 msgstr ""
 
-#: internal/serve/stack_commands.go:217
+#: internal/serve/stack_commands.go:214
 msgid "Run a command in a service container"
 msgstr ""
 
-#: internal/serve/stack_commands.go:219
+#: internal/serve/stack_commands.go:216
 msgid ""
 "Runs a command in a running service container.\n"
 "Use `ssh -t` for an interactive session.\n"
@@ -306,11 +298,15 @@ msgstr ""
 msgid "Show machine info"
 msgstr ""
 
-#: internal/serve/stack_commands.go:178
+#: internal/serve/stack_commands.go:109
+msgid "Show stack configuration (compose.yml)"
+msgstr ""
+
+#: internal/serve/stack_commands.go:175
 msgid "Show stack container status"
 msgstr ""
 
-#: internal/serve/stack_commands.go:193
+#: internal/serve/stack_commands.go:190
 msgid "Show stack logs"
 msgstr ""
 
@@ -320,10 +316,6 @@ msgstr ""
 
 #: internal/serve/machine_commands.go:235
 msgid "Show the current machine config"
-msgstr ""
-
-#: internal/serve/stack_commands.go:109
-msgid "Show the saved compose.yml of a stack"
 msgstr ""
 
 #: internal/serve/machine_commands.go:151
@@ -336,11 +328,11 @@ msgstr ""
 msgid "Start a privileged debug container"
 msgstr ""
 
-#: internal/serve/stack_commands.go:127
+#: internal/serve/stack_commands.go:124
 msgid "Start a stack"
 msgstr ""
 
-#: internal/serve/stack_commands.go:145
+#: internal/serve/stack_commands.go:142
 msgid "Stop a stack"
 msgstr ""
 
@@ -370,7 +362,7 @@ msgstr ""
 msgid "Wait for new messages"
 msgstr ""
 
-#: internal/serve/stack_commands.go:233
+#: internal/serve/stack_commands.go:230
 msgid "Working directory inside the container"
 msgstr ""
 

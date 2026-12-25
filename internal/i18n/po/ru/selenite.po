@@ -29,7 +29,7 @@ msgstr "Применить конфигурацию машины из stdin"
 msgid "COMMANDS:"
 msgstr "КОМАНДЫ:"
 
-#: internal/serve/stack_commands.go:232
+#: internal/serve/stack_commands.go:229
 msgid "Container user (name or UID[:GID], 0 for root)"
 msgstr "Пользователь контейнера (имя или UID[:GID], 0 для root)"
 
@@ -81,7 +81,7 @@ msgstr "Экспортировать том в stdout потоком zstd"
 msgid "Flag"
 msgstr "Флаг"
 
-#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:203
+#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:200
 msgid "Follow log output"
 msgstr "Следить за выводом журнала"
 
@@ -185,18 +185,6 @@ msgstr "Изменить конфигурацию машины патчем из
 msgid "Print human readable timestamps"
 msgstr "Показывать время в удобочитаемом формате"
 
-#: internal/serve/stack_commands.go:111
-msgid ""
-"Prints the exact compose.yml saved on the server, including for stopped "
-"stacks. Reads the stored file directly without contacting Podman. Requires "
-"the separate 'read' permission on the stack: 'get' covers only 'ps' and "
-"'logs'."
-msgstr ""
-"Выводит точный compose.yml, сохранённый на сервере, в том числе для "
-"остановленных стеков. Читает сохранённый файл напрямую, не обращаясь к "
-"Podman. Требует отдельное право 'read' на стек: 'get' покрывает только 'ps' "
-"и 'logs'."
-
 #: internal/serve/commands.go:258
 msgid "Provision the machine on first boot"
 msgstr "Подготовить машину при первой загрузке"
@@ -251,7 +239,7 @@ msgstr "Удалить сеть"
 msgid "Remove a secret"
 msgstr "Удалить секрет"
 
-#: internal/serve/stack_commands.go:163
+#: internal/serve/stack_commands.go:160
 msgid "Remove a stack"
 msgstr "Удалить стек"
 
@@ -288,11 +276,11 @@ msgid "Run 'ssh <server> help <command>' for more information about a command."
 msgstr ""
 "Запустите 'ssh <server> help <команда>', чтобы узнать больше о команде."
 
-#: internal/serve/stack_commands.go:217
+#: internal/serve/stack_commands.go:214
 msgid "Run a command in a service container"
 msgstr "Запустить команду в контейнере сервиса"
 
-#: internal/serve/stack_commands.go:219
+#: internal/serve/stack_commands.go:216
 msgid ""
 "Runs a command in a running service container.\n"
 "Use `ssh -t` for an interactive session.\n"
@@ -332,11 +320,15 @@ msgstr "Показать сообщения кольцевого буфера я
 msgid "Show machine info"
 msgstr "Показать сведения о машине"
 
-#: internal/serve/stack_commands.go:178
+#: internal/serve/stack_commands.go:109
+msgid "Show stack configuration (compose.yml)"
+msgstr "Показать конфигурацию стека (compose.yml)"
+
+#: internal/serve/stack_commands.go:175
 msgid "Show stack container status"
 msgstr "Показать состояние контейнеров стека"
 
-#: internal/serve/stack_commands.go:193
+#: internal/serve/stack_commands.go:190
 msgid "Show stack logs"
 msgstr "Показать журналы стека"
 
@@ -347,10 +339,6 @@ msgstr "Показать системные журналы"
 #: internal/serve/machine_commands.go:235
 msgid "Show the current machine config"
 msgstr "Показать текущую конфигурацию машины"
-
-#: internal/serve/stack_commands.go:109
-msgid "Show the saved compose.yml of a stack"
-msgstr "Показать сохранённый compose.yml стека"
 
 #: internal/serve/machine_commands.go:151
 msgid ""
@@ -364,11 +352,11 @@ msgstr ""
 msgid "Start a privileged debug container"
 msgstr "Запустить привилегированный контейнер для отладки"
 
-#: internal/serve/stack_commands.go:127
+#: internal/serve/stack_commands.go:124
 msgid "Start a stack"
 msgstr "Запустить стек"
 
-#: internal/serve/stack_commands.go:145
+#: internal/serve/stack_commands.go:142
 msgid "Stop a stack"
 msgstr "Остановить стек"
 
@@ -400,7 +388,7 @@ msgstr "Обновить до последнего образа системы"
 msgid "Wait for new messages"
 msgstr "Ожидать новые сообщения"
 
-#: internal/serve/stack_commands.go:233
+#: internal/serve/stack_commands.go:230
 msgid "Working directory inside the container"
 msgstr "Рабочий каталог внутри контейнера"
 
