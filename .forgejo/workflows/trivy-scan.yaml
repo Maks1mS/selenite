@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 env:
-  TRIVY_IMAGE: registry.altlinux.org/sisyphus/trivy:0.75.0
+  TRIVY_IMAGE: registry.altlinux.org/sisyphus/trivy:0.77.0
   TRIVY_TEMPLATE: '@.forgejo/trivy-summary.tpl'
 
 jobs:
