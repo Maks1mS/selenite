@@ -5,8 +5,8 @@ on:
         description: 'Version'
         type: string
         required: true
-      git_ref:
-        description: 'Git ref'
+      git_ref_name:
+        description: 'Git ref name'
         type: string
         required: true
       git_commit:
@@ -61,6 +61,7 @@ jobs:
           echo "args=$ARGS" >> "$GITHUB_OUTPUT"
 
       - name: Build and push image
+        id: build-and-push
         uses: alt-atomic/actions/build-and-push@35c66feab8947ffe85767e2c139950c248178ccc # main
         with:
           image-name: alt-atomic/selenite/cloud/amd64
@@ -89,6 +90,33 @@ jobs:
           registry-password: ${{ case(inputs.push, steps.jwt.outputs.jwt, '') }}
           cosign-image-sign: ${{ secrets.IMAGE_SIGN }}
           cosign-password: ${{ secrets.COSIGN_PASSWORD }}
+
+      - name: Download SBOM
+        if: ${{ inputs.push }}
+        env:
+          IMAGE: ${{ steps.build-and-push.outputs.digest }}
+        run: |
+          cosign download attestation "$IMAGE" | jq -se '
+            [.[] |
+              (.dsseEnvelope.payload // .payload)
+              | @base64d
+              | fromjson
+              | .predicate
+              | select(.bomFormat == "CycloneDX")
+            ] | first // error("CycloneDX SBOM not found")
+          ' > $RUNNER_TEMP/selenite-cloud-amd64-sbom.cdx.json
+
+      - name: Upload SBOM to DependencyTrack
+        id: upload
+        if: ${{ inputs.push }}
+        uses: https://github.com/DependencyTrack/gh-upload-sbom@331f980a6eba119842052f447c54b09e4888b4c6 # v4.3.0
+        with:
+          server-hostname: ${{ secrets.DEPENDENCYTRACK_SERVER }}
+          api-key: ${{ secrets.DEPENDENCYTRACK_APIKEY }}
+          project-name: selenite-cloud-amd64
+          project-version: ${{ inputs.git_ref_name }}
+          bom-filename: ${{ runner.temp }}/selenite-cloud-amd64-sbom.cdx.json
+          auto-create: true
 
   build-image-manifest:
     if: ${{ inputs.push }}
