@@ -39,6 +39,9 @@ jobs:
     container:
       image: altlinux.space/alt-atomic/builder-image:sisyphus
 
+    outputs:
+      digest: ${{ steps.build-and-push.outputs.digest }}
+
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -91,10 +94,19 @@ jobs:
           cosign-image-sign: ${{ secrets.IMAGE_SIGN }}
           cosign-password: ${{ secrets.COSIGN_PASSWORD }}
 
+  upload-sbom:
+    if: ${{ inputs.push }}
+    name: Upload SBOM to DependencyTrack
+    runs-on: als-tiny
+    needs: [build-image]
+
+    container:
+      image: altlinux.space/alt-atomic/builder-image:sisyphus
+
+    steps:
       - name: Download SBOM
-        if: ${{ inputs.push }}
         env:
-          IMAGE: ${{ steps.build-and-push.outputs.digest }}
+          IMAGE: ${{ needs.build-image.outputs.digest }}
         run: |
           cosign download attestation "$IMAGE" | jq -se '
             [.[] |
@@ -107,8 +119,6 @@ jobs:
           ' > $RUNNER_TEMP/selenite-cloud-amd64-sbom.cdx.json
 
       - name: Upload SBOM to DependencyTrack
-        id: upload
-        if: ${{ inputs.push }}
         uses: https://github.com/DependencyTrack/gh-upload-sbom@331f980a6eba119842052f447c54b09e4888b4c6 # v4.3.0
         with:
           server-hostname: ${{ secrets.DEPENDENCYTRACK_SERVER }}
