@@ -175,6 +175,6 @@ jobs:
     with:
       version: ${{ needs.generate-version.outputs.version }}
       git_commit: ${{ needs.generate-version.outputs.git_commit }}
-      git_ref: ${{ forgejo.ref }}
+      git_ref_name: ${{ forgejo.ref_name }}
       image_aliases: ${{ needs.generate-version.outputs.image_aliases }}
       push: ${{ forgejo.ref == 'refs/heads/main' || startsWith(forgejo.ref, 'refs/heads/release/') }}

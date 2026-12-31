@@ -30,7 +30,7 @@ jobs:
     with:
       version: ${{ forgejo.ref_name }}
       git_commit: ${{ forgejo.sha }}
-      git_ref: ${{ forgejo.ref }}
+      git_ref_name: ${{ forgejo.ref_name }}
       image_aliases: ${{ needs.meta.outputs.image_aliases }}
       push: true
 
