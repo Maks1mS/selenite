@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: internal/serve/machine_commands.go:206
+#: internal/serve/machine_commands.go:221
 msgid ""
 "Applies patches read from stdin to the machine config. Each YAML document "
 "must be an RFC 7396 merge patch or an RFC 6902 JSON Patch. Documents are "
@@ -21,11 +21,11 @@ msgstr ""
 "быть merge-патчем по RFC 7396 или JSON Patch по RFC 6902. Документы "
 "разделяются '---' и применяются по порядку."
 
-#: internal/serve/machine_commands.go:178
+#: internal/serve/machine_commands.go:193
 msgid "Apply machine config from stdin"
 msgstr "Применить конфигурацию машины из stdin"
 
-#: internal/serve/commands.go:65 internal/serve/commands.go:94
+#: internal/serve/commands.go:66 internal/serve/commands.go:95
 msgid "COMMANDS:"
 msgstr "КОМАНДЫ:"
 
@@ -61,7 +61,7 @@ msgstr "Описание"
 msgid "Driver to manage the network"
 msgstr "Драйвер для управления сетью"
 
-#: internal/serve/commands.go:96
+#: internal/serve/commands.go:97
 msgid "EXAMPLES:"
 msgstr "ПРИМЕРЫ:"
 
@@ -69,7 +69,7 @@ msgstr "ПРИМЕРЫ:"
 msgid "Enable IPv6 networking"
 msgstr "Включить поддержку IPv6"
 
-#: internal/serve/serve.go:194
+#: internal/serve/serve.go:196
 msgid "Error: %s"
 msgstr "Ошибка: %s"
 
@@ -85,7 +85,7 @@ msgstr "Экспортировать том в stdout потоком zstd"
 msgid "Flag"
 msgstr "Флаг"
 
-#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:201
+#: internal/serve/machine_commands.go:104 internal/serve/stack_commands.go:201
 msgid "Follow log output"
 msgstr "Следить за выводом журнала"
 
@@ -93,11 +93,11 @@ msgstr "Следить за выводом журнала"
 msgid "Gateway for the subnet"
 msgstr "Шлюз для подсети"
 
-#: internal/serve/serve.go:225
+#: internal/serve/serve.go:227
 msgid "I don't know who you are!"
 msgstr "Я не знаю, кто вы!"
 
-#: internal/serve/commands.go:133
+#: internal/serve/commands.go:134
 msgid "Immutable server OS for managing podman compose stacks"
 msgstr "Неизменяемая серверная ОС для управления стеками podman compose"
 
@@ -141,7 +141,7 @@ msgstr "Управление стеками compose"
 msgid "Manage container images"
 msgstr "Управление образами контейнеров"
 
-#: internal/serve/machine_commands.go:166
+#: internal/serve/machine_commands.go:181
 msgid "Manage machine config"
 msgstr "Управление конфигурацией машины"
 
@@ -169,11 +169,11 @@ msgstr "Управление секретами, томами, сетями и �
 msgid "Notation"
 msgstr "Обозначения"
 
-#: internal/serve/machine_commands.go:84
+#: internal/serve/machine_commands.go:99
 msgid "Number of lines to show (-1 for all)"
 msgstr "Количество строк для показа (-1 — все)"
 
-#: internal/serve/commands.go:95
+#: internal/serve/commands.go:96
 msgid "OPTIONS:"
 msgstr "ПАРАМЕТРЫ:"
 
@@ -181,19 +181,19 @@ msgstr "ПАРАМЕТРЫ:"
 msgid "Options"
 msgstr "Параметры"
 
-#: internal/serve/machine_commands.go:205
+#: internal/serve/machine_commands.go:220
 msgid "Patch machine config from stdin"
 msgstr "Изменить конфигурацию машины патчем из stdin"
 
-#: internal/serve/machine_commands.go:54
+#: internal/serve/machine_commands.go:69
 msgid "Print human readable timestamps"
 msgstr "Показывать время в удобочитаемом формате"
 
-#: internal/serve/commands.go:258
+#: internal/serve/commands.go:261
 msgid "Provision the machine on first boot"
 msgstr "Подготовить машину при первой загрузке"
 
-#: internal/serve/machine_commands.go:124
+#: internal/serve/machine_commands.go:139
 msgid ""
 "Pulls the newest OS image with bootc and stages it for the next boot. Run "
 "'machine reboot' to apply it."
@@ -211,19 +211,19 @@ msgstr ""
 "(поддерживаются архивы, сжатые gzip), и загружает его в локальное хранилище "
 "образов."
 
-#: internal/serve/machine_commands.go:183
+#: internal/serve/machine_commands.go:198
 msgid "Reboot after the config is applied"
 msgstr "Перезагрузить после применения конфигурации"
 
-#: internal/serve/machine_commands.go:213
+#: internal/serve/machine_commands.go:228
 msgid "Reboot after the patch is applied"
 msgstr "Перезагрузить после применения патча"
 
-#: internal/serve/machine_commands.go:112
+#: internal/serve/machine_commands.go:127
 msgid "Reboot the machine"
 msgstr "Перезагрузить машину"
 
-#: internal/serve/commands.go:259
+#: internal/serve/commands.go:262
 msgid ""
 "Registers the SSH public key of the connecting user as the initial root "
 "user. Only available before the machine has been provisioned."
@@ -263,19 +263,23 @@ msgstr "Удалить все неиспользуемые тома"
 msgid "Removes dangling or unused images"
 msgstr "Удаляет висячие или неиспользуемые образы"
 
+#: internal/serve/machine_commands.go:49
+msgid "Restore normal operation after an emergency"
+msgstr "Восстановить работу машины после аварии"
+
 #: internal/serve/network_commands.go:78
 msgid "Restrict external access from this network"
 msgstr "Ограничить внешний доступ из этой сети"
 
-#: internal/serve/machine_commands.go:59
+#: internal/serve/machine_commands.go:74
 msgid "Restrict output to given levels (e.g. err,warn)"
 msgstr "Ограничить вывод указанными уровнями (например, err,warn)"
 
-#: internal/serve/machine_commands.go:136
+#: internal/serve/machine_commands.go:151
 msgid "Roll back to the previous system image"
 msgstr "Откатиться на предыдущий образ системы"
 
-#: internal/serve/commands.go:66
+#: internal/serve/commands.go:67
 msgid "Run 'ssh <server> help <command>' for more information about a command."
 msgstr ""
 "Запустите 'ssh <server> help <команда>', чтобы узнать больше о команде."
@@ -283,6 +287,16 @@ msgstr ""
 #: internal/serve/stack_commands.go:215
 msgid "Run a command in a service container"
 msgstr "Запустить команду в контейнере сервиса"
+
+#: internal/serve/machine_commands.go:50
+msgid ""
+"Run this command after resolving the cause of the emergency. If recovery "
+"checks pass, the machine resumes normal operation and starts the containers "
+"it stopped during the emergency."
+msgstr ""
+"Выполните команду после устранения причины аварии. Если проверки пройдут "
+"успешно, машина вернётся в штатный режим и запустит контейнеры, "
+"остановленные во время аварии."
 
 #: internal/serve/stack_commands.go:217
 msgid ""
@@ -294,7 +308,7 @@ msgstr ""
 "Для интерактивного режима используйте `ssh -t`.\n"
 "Требует права `invoke` для `stack/<name>`."
 
-#: internal/serve/commands.go:219
+#: internal/serve/commands.go:220
 msgid ""
 "Runs the given image in a privileged container with the host root filesystem "
 "mounted at /host."
@@ -306,21 +320,21 @@ msgstr ""
 msgid "SSH command reference"
 msgstr "Справочник SSH-команд"
 
-#: internal/serve/commands.go:63
+#: internal/serve/commands.go:64
 msgid "Selenite is an immutable server OS built around podman compose stacks."
 msgstr ""
 "Selenite — минимальная неизменяемая серверная ОС на основе стеков podman "
 "compose."
 
-#: internal/serve/commands.go:105
+#: internal/serve/commands.go:106
 msgid "Show help for a command"
 msgstr "Показать справку по команде"
 
-#: internal/serve/machine_commands.go:48
+#: internal/serve/machine_commands.go:63
 msgid "Show kernel ring buffer messages"
 msgstr "Показать сообщения кольцевого буфера ядра"
 
-#: internal/serve/machine_commands.go:101
+#: internal/serve/machine_commands.go:116
 msgid "Show machine info"
 msgstr "Показать сведения о машине"
 
@@ -336,15 +350,15 @@ msgstr "Показать состояние контейнеров стека"
 msgid "Show stack logs"
 msgstr "Показать журналы стека"
 
-#: internal/serve/machine_commands.go:76
+#: internal/serve/machine_commands.go:91
 msgid "Show system logs"
 msgstr "Показать системные журналы"
 
-#: internal/serve/machine_commands.go:235
+#: internal/serve/machine_commands.go:250
 msgid "Show the current machine config"
 msgstr "Показать текущую конфигурацию машины"
 
-#: internal/serve/machine_commands.go:151
+#: internal/serve/machine_commands.go:166
 msgid ""
 "Stages the given OS image for the next boot. Run 'machine reboot' to apply "
 "it."
@@ -352,7 +366,7 @@ msgstr ""
 "Подготавливает указанный образ ОС к следующей загрузке. Выполните 'machine "
 "reboot', чтобы применить."
 
-#: internal/serve/commands.go:217
+#: internal/serve/commands.go:218
 msgid "Start a privileged debug container"
 msgstr "Запустить привилегированный контейнер для отладки"
 
@@ -368,11 +382,11 @@ msgstr "Остановить стек"
 msgid "Subnet in CIDR format"
 msgstr "Подсеть в формате CIDR"
 
-#: internal/serve/machine_commands.go:149
+#: internal/serve/machine_commands.go:164
 msgid "Switch to a different system image"
 msgstr "Переключиться на другой образ системы"
 
-#: internal/serve/machine_commands.go:137
+#: internal/serve/machine_commands.go:152
 msgid ""
 "Switches back to the previously staged OS image. Run 'machine reboot' to "
 "apply it."
@@ -380,11 +394,11 @@ msgstr ""
 "Возвращается к ранее подготовленному образу ОС. Выполните 'machine reboot', "
 "чтобы применить."
 
-#: internal/serve/commands.go:64 internal/serve/commands.go:93
+#: internal/serve/commands.go:65 internal/serve/commands.go:94
 msgid "USAGE:"
 msgstr "ИСПОЛЬЗОВАНИЕ:"
 
-#: internal/serve/machine_commands.go:123
+#: internal/serve/machine_commands.go:138
 msgid "Upgrade to the latest system image"
 msgstr "Обновить до последнего образа системы"
 
@@ -399,7 +413,7 @@ msgstr ""
 "терминала.\n"
 "Требуется право `invoke` на `stack/<name>`."
 
-#: internal/serve/machine_commands.go:64
+#: internal/serve/machine_commands.go:79
 msgid "Wait for new messages"
 msgstr "Ожидать новые сообщения"
 
@@ -431,7 +445,7 @@ msgstr "`[options]` — флаги команды, перечисленные в
 msgid "command is required"
 msgstr "требуется указать команду"
 
-#: internal/serve/commands.go:196
+#: internal/serve/commands.go:197
 msgid "command not found: %s"
 msgstr "команда не найдена: %s"
 
@@ -451,7 +465,7 @@ msgstr "не удалось получить список стеков"
 msgid "file transfer requires SSH without a terminal"
 msgstr "для передачи файла подключитесь по SSH без терминала"
 
-#: internal/serve/commands.go:231
+#: internal/serve/commands.go:232
 msgid "image is required"
 msgstr "требуется указать образ"
 
@@ -471,23 +485,23 @@ msgstr "требуется указать имя сети"
 msgid "no stacks deployed"
 msgstr "стеки не развёрнуты"
 
-#: internal/serve/commands.go:288
+#: internal/serve/commands.go:291
 msgid "permission denied: %s %s"
 msgstr "нет доступа: %s %s"
 
-#: internal/serve/commands.go:156
+#: internal/serve/commands.go:157
 msgid "provision mode: only 'provision' command is allowed"
 msgstr "режим подготовки: разрешена только команда 'provision'"
 
-#: internal/serve/commands.go:264
+#: internal/serve/commands.go:267
 msgid "provision: machine is already provisioned"
 msgstr "provision: машина уже подготовлена"
 
-#: internal/serve/commands.go:285
+#: internal/serve/commands.go:288
 msgid "rbac error"
 msgstr "ошибка RBAC"
 
-#: internal/serve/commands.go:223 internal/serve/commands.go:227
+#: internal/serve/commands.go:224 internal/serve/commands.go:228
 msgid "requires an active PTY"
 msgstr "требуется активный PTY"
 

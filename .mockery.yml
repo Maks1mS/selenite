@@ -79,3 +79,10 @@ packages:
       Backend:
         config:
           structname: MockNetworkBackend
+  altlinux.space/alt-atomic/selenite/internal/diskguard:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "mock_workloads.go"
+      pkgname: mocks
+    interfaces:
+      Workloads:

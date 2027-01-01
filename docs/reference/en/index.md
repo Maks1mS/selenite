@@ -40,6 +40,7 @@ ssh <server> [command [options]]
   - [`machine logs`](machine.md#machine-logs) — Show system logs
   - [`machine dmesg`](machine.md#machine-dmesg) — Show kernel ring buffer messages
   - [`machine info`](machine.md#machine-info) — Show machine info
+  - [`machine recover`](machine.md#machine-recover) — Restore normal operation after an emergency
   - [`machine reboot`](machine.md#machine-reboot) — Reboot the machine
   - [`machine upgrade`](machine.md#machine-upgrade) — Upgrade to the latest system image
   - [`machine rollback`](machine.md#machine-rollback) — Roll back to the previous system image

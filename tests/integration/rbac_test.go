@@ -41,6 +41,7 @@ var protectedCommands = []commandRBACCase{
 	{[]string{"", "machine", "config", "patch"}, "machine/config", "update"},
 	{[]string{"", "machine", "config", "show"}, "machine/config", "get"},
 	{[]string{"", "machine", "logs"}, "machine/logs", "get"},
+	{[]string{"", "machine", "recover"}, "machine/recover", "invoke"},
 	{[]string{"", "debug", "busybox"}, "debug", "invoke"},
 	// stack
 	{[]string{"", "stack", "deploy", "myapp"}, "stack/myapp", "create"},

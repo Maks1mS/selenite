@@ -33,11 +33,26 @@ func machineCommands(tr *i18n.Translator) *cli.Command {
 			logsCommand(tr),
 			dmesgCommand(tr),
 			infoCommand(tr),
+			recoverCommand(tr),
 			rebootCommand(tr),
 			upgradeCommand(tr),
 			rollbackCommand(tr),
 			switchCommand(tr),
 			configCommand(tr),
+		},
+	}
+}
+
+func recoverCommand(tr *i18n.Translator) *cli.Command {
+	return &cli.Command{
+		Name:  "recover",
+		Usage: tr.Get("Restore normal operation after an emergency"),
+		Description: tr.Get("Run this command after resolving the cause of the emergency. " +
+			"If recovery checks pass, the machine resumes normal operation and starts " +
+			"the containers it stopped during the emergency."),
+		Before: requirePermission(tr, "machine/recover", access.InvokeVerb),
+		Action: func(ctx context.Context, c *cli.Command) error {
+			return machine.New().Recover(ctx, c.Writer)
 		},
 	}
 }

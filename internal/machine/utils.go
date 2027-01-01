@@ -12,7 +12,6 @@ import (
 	"os"
 	"regexp"
 	"strings"
-	"syscall"
 
 	"altlinux.space/alt-atomic/selenite/internal/executil"
 )
@@ -87,17 +86,6 @@ func readCPUInfo() (model string, cores int, err error) {
 		return "", 0, fmt.Errorf("scanner: %w", err)
 	}
 	return model, cores, nil
-}
-
-func readDiskInfo() (diskTotal, diskFree uint64, err error) {
-	var stat syscall.Statfs_t
-	if err := syscall.Statfs("/var", &stat); err != nil {
-		return 0, 0, fmt.Errorf("stats: statfs: %w", err)
-	}
-	if stat.Bsize < 0 {
-		return 0, 0, fmt.Errorf("stats: statfs: negative block size %d", stat.Bsize)
-	}
-	return stat.Blocks * uint64(stat.Bsize), stat.Bfree * uint64(stat.Bsize), nil
 }
 
 func formatBytes(b uint64) string {

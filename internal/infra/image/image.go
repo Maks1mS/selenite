@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 
+	"altlinux.space/alt-atomic/selenite/internal/diskguard"
 	"altlinux.space/alt-atomic/selenite/internal/executil"
 )
 
@@ -19,17 +20,22 @@ const (
 
 type imageManager struct {
 	runner executil.Runner
+	guard  *diskguard.Guard
 }
 
 func New() *imageManager {
 	return &imageManager{
 		runner: executil.ExecRunner{},
+		guard:  diskguard.Default(),
 	}
 }
 
 // Load reads a container image archive from r and loads it into the local
 // image storage, writing progress to w.
 func (m *imageManager) Load(ctx context.Context, r io.Reader, w io.Writer) error {
+	if err := m.guard.Check(diskguard.OpImageWrite); err != nil {
+		return fmt.Errorf("image load: %w", err)
+	}
 	if err := m.runner.Run(
 		ctx,
 		ExecutorBin,

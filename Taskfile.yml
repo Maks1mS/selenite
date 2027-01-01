@@ -25,6 +25,7 @@ vars:
     - podman-secret-helper:usr/libexec/selenite-controller/podman-secret-helper
     - podman-volume-helper:usr/libexec/selenite-controller/podman-volume-helper
     - podman-network-helper:usr/libexec/selenite-controller/podman-network-helper
+    - podman-guard-helper:usr/libexec/selenite-controller/podman-guard-helper
     - selenite-machine-helper:usr/libexec/selenite-controller/selenite-machine-helper
     - sysctl-helper:usr/libexec/selenite-controller/sysctl-helper
     - netbird-helper:usr/libexec/selenite-controller/netbird-helper
