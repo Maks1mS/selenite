@@ -7,10 +7,14 @@
 package e2e
 
 import (
+	"archive/tar"
 	"bytes"
 	"embed"
+	"io"
+	"io/fs"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
@@ -139,6 +143,22 @@ func TestStack(t *testing.T) {
 		assert.Contains(t, out, "invalid stack name")
 	})
 
+	e2etest.Step(t, "stack cp round-trips a binary file", func(t *testing.T) {
+		checkStackCopy(t, client, stackName, "payload.bin", fstest.MapFS{
+			"payload.bin": {Data: []byte{0, 1, 10, 13, 255}, Mode: 0o644},
+		})
+	})
+
+	e2etest.Step(t, "stack cp round-trips a directory", func(t *testing.T) {
+		checkStackCopy(t, client, stackName, "tree", fstest.MapFS{
+			"tree":                   {Mode: fs.ModeDir | 0o755},
+			"tree/nested":            {Mode: fs.ModeDir | 0o755},
+			"tree/readme.txt":        {Data: []byte("root\n"), Mode: 0o644},
+			"tree/nested/readme.txt": {Data: []byte("nested\n"), Mode: 0o644},
+			"tree/empty":             {Mode: fs.ModeDir | 0o755},
+		})
+	})
+
 	e2etest.Step(t, "import volume", func(t *testing.T) {
 		volumeData, err := testdataFS.ReadFile("testdata/volume.tar.zst")
 		require.NoError(t, err)
@@ -181,4 +201,38 @@ func TestStack(t *testing.T) {
 		out := client.Run(t, "stack list")
 		require.Equal(t, "no stacks deployed\n", out)
 	})
+}
+
+func checkStackCopy(t *testing.T, client *e2etest.Client, stack, name string, files fstest.MapFS) {
+	t.Helper()
+	var upload, download, stderr bytes.Buffer
+	tw := tar.NewWriter(&upload)
+	require.NoError(t, tw.AddFS(files))
+	require.NoError(t, tw.Close())
+
+	cmd := "stack cp " + stack + " "
+	client.RunStdin(t, cmd+"- test:/tmp", &upload)
+	err := client.Exec(cmd+"test:/tmp/"+name+" -", e2etest.WithStdout(&download), e2etest.WithStderr(&stderr))
+	require.NoError(t, err, stderr.String())
+
+	got := fstest.MapFS{}
+	tr := tar.NewReader(&download)
+	for {
+		header, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		require.NoError(t, err)
+		switch header.Typeflag {
+		case tar.TypeDir:
+			got[strings.TrimSuffix(header.Name, "/")] = &fstest.MapFile{Mode: fs.ModeDir | 0o755}
+		case tar.TypeReg:
+			data, err := io.ReadAll(tr)
+			require.NoError(t, err)
+			got[header.Name] = &fstest.MapFile{Data: data, Mode: 0o644}
+		default:
+			t.Fatalf("unexpected tar entry %q of type %c", header.Name, header.Typeflag)
+		}
+	}
+	require.Equal(t, files, got)
 }

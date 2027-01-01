@@ -14,6 +14,7 @@ ssh <server> [command [options]]
   - [`stack ps`](stack.md#stack-ps) — Show stack container status
   - [`stack logs`](stack.md#stack-logs) — Show stack logs
   - [`stack exec`](stack.md#stack-exec) — Run a command in a service container
+  - [`stack cp`](stack.md#stack-cp) — Copy files and directories to or from a service container
 - [`infra`](infra.md) — Manage secrets, volumes, networks and images
   - [`infra secret`](infra.md#infra-secret) — Manage podman secrets
     - [`infra secret create`](infra.md#infra-secret-create) — Create a secret from stdin

@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"altlinux.space/alt-atomic/selenite/internal/executil"
 )
@@ -190,7 +191,11 @@ func (m *Manager) Exec(ctx context.Context, name, service string, command []stri
 		runOpts = append(runOpts, executil.WithEnv("TERM", opts.Term))
 	}
 
-	if err := m.runner.Run(ctx, ExecutorBin, slices.Concat([]string{m.stackPath(name)}, args), runOpts...); err != nil {
+	return m.runStreaming(ctx, name, args, runOpts...)
+}
+
+func (m *Manager) runStreaming(ctx context.Context, name string, args []string, opts ...executil.Option) error {
+	if err := m.runner.Run(ctx, ExecutorBin, slices.Concat([]string{m.stackPath(name)}, args), opts...); err != nil {
 		if exitErr := executil.ExitErrorFrom(err); exitErr != nil {
 			return fmt.Errorf("run: %w", exitErr)
 		}
@@ -233,4 +238,36 @@ func (m *Manager) List() ([]string, error) {
 		}
 	}
 	return names, nil
+}
+
+var ErrCopyArgs = errors.New("expected - service:path or service:path -")
+
+// ValidateCopyArgs prevents cp from reading or writing paths on the host.
+func ValidateCopyArgs(args []string) error {
+	if len(args) != 2 || (args[0] == "-") == (args[1] == "-") {
+		return ErrCopyArgs
+	}
+	endpoint := args[0]
+	if endpoint == "-" {
+		endpoint = args[1]
+	}
+	service, path, _ := strings.Cut(endpoint, ":")
+	if service == "" || path == "" {
+		return ErrCopyArgs
+	}
+	return validateService(service)
+}
+
+func (m *Manager) Copy(ctx context.Context, name string, args []string, stdin io.Reader, stdout, stderr io.Writer) error {
+	if err := validateName(name); err != nil {
+		return err
+	}
+	if err := ValidateCopyArgs(args); err != nil {
+		return err
+	}
+	if args[0] != "-" {
+		stdin = nil
+	}
+	return m.runStreaming(ctx, name, []string{"cp", args[0], args[1]},
+		executil.WithStdin(stdin), executil.WithStdout(stdout), executil.WithStderr(stderr))
 }

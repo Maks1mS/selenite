@@ -107,3 +107,24 @@ ssh -t server stack exec -u postgres myapp db psql
 ssh server stack exec -w /app myapp web npm test
 echo data | ssh server stack exec myapp web cat
 ```
+
+## `stack cp`
+
+Copy files and directories to or from a service container
+
+Use `-` for a tar stream and `service:path` for the container path.
+Upload to an existing directory. Use SSH without a terminal.
+Requires the `invoke` permission on `stack/<name>`.
+
+```
+ssh <server> stack cp <name> <source> <destination>
+```
+
+### Examples
+
+```bash
+tar -cf - config.yml | ssh server stack cp myapp - web:/tmp
+ssh server stack cp myapp web:/tmp/config.yml - | tar -xOf - > config.yml
+tar -cf - data | ssh server stack cp myapp - web:/tmp
+ssh server stack cp myapp web:/tmp/data - > data.tar
+```

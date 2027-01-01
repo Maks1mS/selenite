@@ -25,6 +25,7 @@ var allowedSubcommands = map[string]struct{}{
 	"logs": {},
 	"pull": {},
 	"exec": {},
+	"cp":   {},
 }
 
 func main() {
@@ -42,6 +43,12 @@ func main() {
 
 	if _, has := allowedSubcommands[subcommand]; !has {
 		cmdutils.Fatal("unknown subcommand: %s\n", subcommand)
+	}
+
+	if subcommand == "cp" {
+		if err := compose.ValidateCopyArgs(extra); err != nil {
+			cmdutils.Fatal("%v\n", err)
+		}
 	}
 
 	u, err := privdrop.ToUser(privdrop.PodmanExecutorUser)
