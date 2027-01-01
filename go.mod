@@ -25,7 +25,7 @@ require (
 	github.com/leonelquinteros/gotext v1.8.0
 	github.com/otiai10/copy v1.14.1
 	github.com/samber/mo v1.17.0
-	github.com/shirou/gopsutil/v4 v4.26.11
+	github.com/shirou/gopsutil/v4 v4.26.12
 	github.com/stretchr/testify v1.12.1
 	github.com/tiendc/go-deepcopy v1.7.2
 	github.com/urfave/cli/v3 v3.17.1
