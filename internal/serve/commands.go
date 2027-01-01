@@ -21,6 +21,7 @@ import (
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
 	"altlinux.space/alt-atomic/selenite/internal/debug"
+	"altlinux.space/alt-atomic/selenite/internal/diskguard"
 	"altlinux.space/alt-atomic/selenite/internal/i18n"
 	"altlinux.space/alt-atomic/selenite/internal/machine"
 )
@@ -234,6 +235,8 @@ func debugCommand(sess ssh.Session, tr *i18n.Translator) *cli.Command {
 			if c.NArg() > 1 {
 				args = c.Args().Slice()[1:]
 			}
+			endDebug := diskguard.Default().BeginDebug(ctx)
+			defer endDebug()
 			return debug.Run(ctx, sess, image, args)
 		},
 	}

@@ -14,6 +14,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/goccy/go-yaml"
+
+	"altlinux.space/alt-atomic/selenite/internal/diskguard"
 	"altlinux.space/alt-atomic/selenite/internal/executil"
 )
 
@@ -29,12 +32,14 @@ const (
 type Manager struct {
 	baseDir string
 	runner  executil.Runner
+	guard   *diskguard.Guard
 }
 
 func NewManager() *Manager {
 	return &Manager{
 		baseDir: BaseStackDir,
 		runner:  executil.ExecRunner{},
+		guard:   diskguard.Default(),
 	}
 }
 
@@ -49,18 +54,25 @@ func (m *Manager) run(ctx context.Context, w io.Writer, workDir string, args ...
 	return nil
 }
 
-func (m *Manager) checkStorageMounts(ctx context.Context) error {
+func (m *Manager) CheckStorageMounts(ctx context.Context) error {
 	if err := m.runner.Run(ctx, storageHelperBin, []string{"check"}); err != nil {
 		return fmt.Errorf("storage mounts are not ready: %w", err)
 	}
 	return nil
 }
 
-func (m *Manager) Deploy(ctx context.Context, name string, r io.Reader, w io.Writer) error {
+func (m *Manager) checkStart(ctx context.Context, name, operation string) error {
 	if err := validateName(name); err != nil {
 		return err
 	}
-	if err := m.checkStorageMounts(ctx); err != nil {
+	if err := m.guard.Check(diskguard.OpWorkloadStart); err != nil {
+		return fmt.Errorf("%s: %w", operation, err)
+	}
+	return m.CheckStorageMounts(ctx)
+}
+
+func (m *Manager) Deploy(ctx context.Context, name string, r io.Reader, w io.Writer) error {
+	if err := m.checkStart(ctx, name, "deploy"); err != nil {
 		return err
 	}
 	path := m.stackPath(name)
@@ -106,10 +118,7 @@ func (m *Manager) Remove(ctx context.Context, name string, w io.Writer) error {
 }
 
 func (m *Manager) Up(ctx context.Context, name string, w io.Writer) error {
-	if err := validateName(name); err != nil {
-		return err
-	}
-	if err := m.checkStorageMounts(ctx); err != nil {
+	if err := m.checkStart(ctx, name, "up"); err != nil {
 		return err
 	}
 	return m.run(ctx, w, m.stackPath(name), "up", "-d")
@@ -270,4 +279,35 @@ func (m *Manager) Copy(ctx context.Context, name string, args []string, stdin io
 	}
 	return m.runStreaming(ctx, name, []string{"cp", args[0], args[1]},
 		executil.WithStdin(stdin), executil.WithStdout(stdout), executil.WithStderr(stderr))
+}
+
+func (m *Manager) ConfiguredService(project, service, workingDir string) (bool, error) {
+	// Compose's top-level name can override the project. Only use the project
+	// as the stack name for containers without a working directory label.
+	stack := project
+	if workingDir != "" {
+		stack = filepath.Base(workingDir)
+		if workingDir != m.stackPath(stack) {
+			return false, nil
+		}
+	}
+	if !validName.MatchString(stack) || service == "" {
+		return false, nil
+	}
+	//gosec:disable G304 -- path is built from a validated stack name
+	b, err := os.ReadFile(filepath.Join(m.stackPath(stack), "compose.yml"))
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("read compose file for %s: %w", stack, err)
+	}
+	var cfg struct {
+		Services map[string]any `yaml:"services"`
+	}
+	if err := yaml.Unmarshal(b, &cfg); err != nil {
+		return false, fmt.Errorf("parse compose file for %s: %w", stack, err)
+	}
+	_, ok := cfg.Services[service]
+	return ok, nil
 }

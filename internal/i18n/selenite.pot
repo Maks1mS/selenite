@@ -7,18 +7,18 @@ msgstr ""
 "Language: \n"
 "X-Generator: xgotext\n"
 
-#: internal/serve/machine_commands.go:206
+#: internal/serve/machine_commands.go:221
 msgid ""
 "Applies patches read from stdin to the machine config. Each YAML document "
 "must be an RFC 7396 merge patch or an RFC 6902 JSON Patch. Documents are "
 "separated by '---' and applied in order."
 msgstr ""
 
-#: internal/serve/machine_commands.go:178
+#: internal/serve/machine_commands.go:193
 msgid "Apply machine config from stdin"
 msgstr ""
 
-#: internal/serve/commands.go:65 internal/serve/commands.go:94
+#: internal/serve/commands.go:66 internal/serve/commands.go:95
 msgid "COMMANDS:"
 msgstr ""
 
@@ -54,7 +54,7 @@ msgstr ""
 msgid "Driver to manage the network"
 msgstr ""
 
-#: internal/serve/commands.go:96
+#: internal/serve/commands.go:97
 msgid "EXAMPLES:"
 msgstr ""
 
@@ -62,7 +62,7 @@ msgstr ""
 msgid "Enable IPv6 networking"
 msgstr ""
 
-#: internal/serve/serve.go:194
+#: internal/serve/serve.go:196
 msgid "Error: %s"
 msgstr ""
 
@@ -78,7 +78,7 @@ msgstr ""
 msgid "Flag"
 msgstr ""
 
-#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:201
+#: internal/serve/machine_commands.go:104 internal/serve/stack_commands.go:201
 msgid "Follow log output"
 msgstr ""
 
@@ -86,11 +86,11 @@ msgstr ""
 msgid "Gateway for the subnet"
 msgstr ""
 
-#: internal/serve/serve.go:225
+#: internal/serve/serve.go:227
 msgid "I don't know who you are!"
 msgstr ""
 
-#: internal/serve/commands.go:133
+#: internal/serve/commands.go:134
 msgid "Immutable server OS for managing podman compose stacks"
 msgstr ""
 
@@ -134,7 +134,7 @@ msgstr ""
 msgid "Manage container images"
 msgstr ""
 
-#: internal/serve/machine_commands.go:166
+#: internal/serve/machine_commands.go:181
 msgid "Manage machine config"
 msgstr ""
 
@@ -162,11 +162,11 @@ msgstr ""
 msgid "Notation"
 msgstr ""
 
-#: internal/serve/machine_commands.go:84
+#: internal/serve/machine_commands.go:99
 msgid "Number of lines to show (-1 for all)"
 msgstr ""
 
-#: internal/serve/commands.go:95
+#: internal/serve/commands.go:96
 msgid "OPTIONS:"
 msgstr ""
 
@@ -174,19 +174,19 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
-#: internal/serve/machine_commands.go:205
+#: internal/serve/machine_commands.go:220
 msgid "Patch machine config from stdin"
 msgstr ""
 
-#: internal/serve/machine_commands.go:54
+#: internal/serve/machine_commands.go:69
 msgid "Print human readable timestamps"
 msgstr ""
 
-#: internal/serve/commands.go:258
+#: internal/serve/commands.go:261
 msgid "Provision the machine on first boot"
 msgstr ""
 
-#: internal/serve/machine_commands.go:124
+#: internal/serve/machine_commands.go:139
 msgid ""
 "Pulls the newest OS image with bootc and stages it for the next boot. Run "
 "'machine reboot' to apply it."
@@ -199,19 +199,19 @@ msgid ""
 "image storage."
 msgstr ""
 
-#: internal/serve/machine_commands.go:183
+#: internal/serve/machine_commands.go:198
 msgid "Reboot after the config is applied"
 msgstr ""
 
-#: internal/serve/machine_commands.go:213
+#: internal/serve/machine_commands.go:228
 msgid "Reboot after the patch is applied"
 msgstr ""
 
-#: internal/serve/machine_commands.go:112
+#: internal/serve/machine_commands.go:127
 msgid "Reboot the machine"
 msgstr ""
 
-#: internal/serve/commands.go:259
+#: internal/serve/commands.go:262
 msgid ""
 "Registers the SSH public key of the connecting user as the initial root "
 "user. Only available before the machine has been provisioned."
@@ -249,24 +249,35 @@ msgstr ""
 msgid "Removes dangling or unused images"
 msgstr ""
 
+#: internal/serve/machine_commands.go:49
+msgid "Restore normal operation after an emergency"
+msgstr ""
+
 #: internal/serve/network_commands.go:78
 msgid "Restrict external access from this network"
 msgstr ""
 
-#: internal/serve/machine_commands.go:59
+#: internal/serve/machine_commands.go:74
 msgid "Restrict output to given levels (e.g. err,warn)"
 msgstr ""
 
-#: internal/serve/machine_commands.go:136
+#: internal/serve/machine_commands.go:151
 msgid "Roll back to the previous system image"
 msgstr ""
 
-#: internal/serve/commands.go:66
+#: internal/serve/commands.go:67
 msgid "Run 'ssh <server> help <command>' for more information about a command."
 msgstr ""
 
 #: internal/serve/stack_commands.go:215
 msgid "Run a command in a service container"
+msgstr ""
+
+#: internal/serve/machine_commands.go:50
+msgid ""
+"Run this command after resolving the cause of the emergency. If recovery "
+"checks pass, the machine resumes normal operation and starts the containers "
+"it stopped during the emergency."
 msgstr ""
 
 #: internal/serve/stack_commands.go:217
@@ -276,7 +287,7 @@ msgid ""
 "Requires the `invoke` permission on `stack/<name>`."
 msgstr ""
 
-#: internal/serve/commands.go:219
+#: internal/serve/commands.go:220
 msgid ""
 "Runs the given image in a privileged container with the host root filesystem "
 "mounted at /host."
@@ -286,19 +297,19 @@ msgstr ""
 msgid "SSH command reference"
 msgstr ""
 
-#: internal/serve/commands.go:63
+#: internal/serve/commands.go:64
 msgid "Selenite is an immutable server OS built around podman compose stacks."
 msgstr ""
 
-#: internal/serve/commands.go:105
+#: internal/serve/commands.go:106
 msgid "Show help for a command"
 msgstr ""
 
-#: internal/serve/machine_commands.go:48
+#: internal/serve/machine_commands.go:63
 msgid "Show kernel ring buffer messages"
 msgstr ""
 
-#: internal/serve/machine_commands.go:101
+#: internal/serve/machine_commands.go:116
 msgid "Show machine info"
 msgstr ""
 
@@ -314,21 +325,21 @@ msgstr ""
 msgid "Show stack logs"
 msgstr ""
 
-#: internal/serve/machine_commands.go:76
+#: internal/serve/machine_commands.go:91
 msgid "Show system logs"
 msgstr ""
 
-#: internal/serve/machine_commands.go:235
+#: internal/serve/machine_commands.go:250
 msgid "Show the current machine config"
 msgstr ""
 
-#: internal/serve/machine_commands.go:151
+#: internal/serve/machine_commands.go:166
 msgid ""
 "Stages the given OS image for the next boot. Run 'machine reboot' to apply "
 "it."
 msgstr ""
 
-#: internal/serve/commands.go:217
+#: internal/serve/commands.go:218
 msgid "Start a privileged debug container"
 msgstr ""
 
@@ -344,21 +355,21 @@ msgstr ""
 msgid "Subnet in CIDR format"
 msgstr ""
 
-#: internal/serve/machine_commands.go:149
+#: internal/serve/machine_commands.go:164
 msgid "Switch to a different system image"
 msgstr ""
 
-#: internal/serve/machine_commands.go:137
+#: internal/serve/machine_commands.go:152
 msgid ""
 "Switches back to the previously staged OS image. Run 'machine reboot' to "
 "apply it."
 msgstr ""
 
-#: internal/serve/commands.go:64 internal/serve/commands.go:93
+#: internal/serve/commands.go:65 internal/serve/commands.go:94
 msgid "USAGE:"
 msgstr ""
 
-#: internal/serve/machine_commands.go:123
+#: internal/serve/machine_commands.go:138
 msgid "Upgrade to the latest system image"
 msgstr ""
 
@@ -369,7 +380,7 @@ msgid ""
 "Requires the `invoke` permission on `stack/<name>`."
 msgstr ""
 
-#: internal/serve/machine_commands.go:64
+#: internal/serve/machine_commands.go:79
 msgid "Wait for new messages"
 msgstr ""
 
@@ -399,7 +410,7 @@ msgstr ""
 msgid "command is required"
 msgstr ""
 
-#: internal/serve/commands.go:196
+#: internal/serve/commands.go:197
 msgid "command not found: %s"
 msgstr ""
 
@@ -419,7 +430,7 @@ msgstr ""
 msgid "file transfer requires SSH without a terminal"
 msgstr ""
 
-#: internal/serve/commands.go:231
+#: internal/serve/commands.go:232
 msgid "image is required"
 msgstr ""
 
@@ -439,23 +450,23 @@ msgstr ""
 msgid "no stacks deployed"
 msgstr ""
 
-#: internal/serve/commands.go:288
+#: internal/serve/commands.go:291
 msgid "permission denied: %s %s"
 msgstr ""
 
-#: internal/serve/commands.go:156
+#: internal/serve/commands.go:157
 msgid "provision mode: only 'provision' command is allowed"
 msgstr ""
 
-#: internal/serve/commands.go:264
+#: internal/serve/commands.go:267
 msgid "provision: machine is already provisioned"
 msgstr ""
 
-#: internal/serve/commands.go:285
+#: internal/serve/commands.go:288
 msgid "rbac error"
 msgstr ""
 
-#: internal/serve/commands.go:223 internal/serve/commands.go:227
+#: internal/serve/commands.go:224 internal/serve/commands.go:228
 msgid "requires an active PTY"
 msgstr ""
 

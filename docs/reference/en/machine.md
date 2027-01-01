@@ -47,6 +47,16 @@ Show machine info
 ssh <server> machine info
 ```
 
+## `machine recover`
+
+Restore normal operation after an emergency
+
+Run this command after resolving the cause of the emergency. If recovery checks pass, the machine resumes normal operation and starts the containers it stopped during the emergency.
+
+```
+ssh <server> machine recover
+```
+
 ## `machine reboot`
 
 Reboot the machine

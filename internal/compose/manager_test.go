@@ -17,6 +17,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"altlinux.space/alt-atomic/selenite/internal/diskguard"
 	"altlinux.space/alt-atomic/selenite/internal/executil"
 )
 
@@ -47,7 +48,7 @@ func applyOpts(t *testing.T, opts []executil.Option) *exec.Cmd {
 
 func newTestManager(t *testing.T, runner *mockRunner) *Manager {
 	t.Helper()
-	return &Manager{baseDir: t.TempDir(), runner: runner}
+	return &Manager{baseDir: t.TempDir(), runner: runner, guard: &diskguard.Guard{StateDir: t.TempDir()}}
 }
 
 func TestDeploy(t *testing.T) {

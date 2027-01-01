@@ -20,6 +20,8 @@ import (
 	gossh "golang.org/x/crypto/ssh"
 
 	"altlinux.space/alt-atomic/selenite/internal/access"
+	"altlinux.space/alt-atomic/selenite/internal/compose"
+	"altlinux.space/alt-atomic/selenite/internal/diskguard"
 	"altlinux.space/alt-atomic/selenite/internal/executil"
 	v1 "altlinux.space/alt-atomic/selenite/internal/machine/config/v1"
 	"altlinux.space/alt-atomic/selenite/internal/serve/authguard"
@@ -283,6 +285,10 @@ func Serve(ctx context.Context, options ServeOptions) error {
 	defer cancel()
 
 	go guard.CleanupLoop(ctx, 5*time.Minute)
+
+	diskGuard := diskguard.Default()
+	diskGuard.Workloads = compose.NewManager()
+	go diskGuard.Run(ctx)
 
 	log.Info("Starting SSH server", "host", options.Host, "port", options.Port)
 	go func() {
