@@ -21,6 +21,7 @@ import (
 	"github.com/shirou/gopsutil/v4/mem"
 	"github.com/tiendc/go-deepcopy"
 
+	"altlinux.space/alt-atomic/selenite/internal/diskguard"
 	"altlinux.space/alt-atomic/selenite/internal/executil"
 	"altlinux.space/alt-atomic/selenite/internal/machine/config/patch"
 	config "altlinux.space/alt-atomic/selenite/internal/machine/config/v1"
@@ -34,12 +35,14 @@ const (
 type machineManager struct {
 	runner executil.Runner
 	store  config.Store
+	guard  *diskguard.Guard
 }
 
 func New() *machineManager {
 	return &machineManager{
 		runner: executil.ExecRunner{},
 		store:  config.ConfigStore{},
+		guard:  diskguard.Default(),
 	}
 }
 
@@ -141,7 +144,7 @@ func (m *machineManager) Info(ctx context.Context, w io.Writer) error {
 		return fmt.Errorf("info: swap: %w", err)
 	}
 
-	totalDisk, availDisk, err := readDiskInfo()
+	disk, err := m.guard.Sample()
 	if err != nil {
 		return fmt.Errorf("info: disk: %w", err)
 	}
@@ -153,14 +156,6 @@ func (m *machineManager) Info(ctx context.Context, w io.Writer) error {
 
 	podmanVer := podmanVersion(ctx, m.runner)
 
-	imgResult, err := m.imageInfo(ctx)
-	if err != nil {
-		return fmt.Errorf("imageInfo: %w", err)
-	}
-
-	booted := imgResult.Data.BootedImage
-	img := booted.Image.Status.Booted.Image
-
 	_, _ = fmt.Fprintf(w, "CPU:            %s (%d cores)\n", cpuModel, cpuCores)
 	_, _ = fmt.Fprintf(w, "Memory:         %s / %s\n", formatBytes(memStat.Used), formatBytes(memStat.Total))
 	if swapStat.Total > 0 {
@@ -168,13 +163,20 @@ func (m *machineManager) Info(ctx context.Context, w io.Writer) error {
 	} else {
 		_, _ = fmt.Fprintf(w, "Swap:           none\n")
 	}
-	_, _ = fmt.Fprintf(w, "Disk:           %s / %s\n", formatBytes(totalDisk-availDisk), formatBytes(totalDisk))
+	m.writeDiskInfo(w, disk.TotalBytes, disk.AvailBytes)
 	_, _ = fmt.Fprintf(w, "Kernel:         %s\n", strings.TrimSpace(string(kernel)))
 	_, _ = fmt.Fprintf(w, "Podman:         %s\n", podmanVer.Version)
 	_, _ = fmt.Fprintf(w, "Podman Compose: %s\n", podmanVer.ComposeVersion)
 	_, _ = fmt.Fprintf(w, "Version:        %s\n", version.Version)
 	_, _ = fmt.Fprintf(w, "Git:            %s\n", version.GitCommit)
 	_, _ = fmt.Fprintf(w, "Go:             %s\n", runtime.Version())
+
+	imgResult, err := m.imageInfo(ctx)
+	if err != nil {
+		return fmt.Errorf("imageInfo: %w", err)
+	}
+	booted := imgResult.Data.BootedImage
+	img := booted.Image.Status.Booted.Image
 	_, _ = fmt.Fprintf(w, "Image Status:   %s\n", booted.Status)
 	if img.Image.Image != "" {
 		_, _ = fmt.Fprintf(w, "Image:          %s:%s\n", img.Image.Transport, img.Image.Image)
@@ -198,6 +200,9 @@ func (m *machineManager) Reboot(ctx context.Context, w io.Writer) error {
 }
 
 func (m *machineManager) Upgrade(ctx context.Context, w io.Writer) error {
+	if err := m.guard.Check(diskguard.OpSystemUpdate); err != nil {
+		return fmt.Errorf("upgrade: %w", err)
+	}
 	if err := m.run(ctx, w, "bootc-upgrade"); err != nil {
 		return fmt.Errorf("upgrade: %w", err)
 	}
@@ -212,6 +217,9 @@ func (m *machineManager) Rollback(ctx context.Context, w io.Writer) error {
 }
 
 func (m *machineManager) Switch(ctx context.Context, w io.Writer, image string) error {
+	if err := m.guard.Check(diskguard.OpSystemUpdate); err != nil {
+		return fmt.Errorf("switch: %w", err)
+	}
 	if err := m.run(ctx, w, "bootc-switch", image); err != nil {
 		return fmt.Errorf("switch: %w", err)
 	}
@@ -268,12 +276,7 @@ func (m *machineManager) ApplyConfig(ctx context.Context, r io.Reader, w io.Writ
 		return fmt.Errorf("load previous config: %w", err)
 	}
 
-	applier := config.NewApplier(cfg, prev, m.runner, m.store)
-	if err := applier.Apply(ctx); err != nil {
-		return fmt.Errorf("apply: %w", err)
-	}
-
-	return nil
+	return m.applyConfig(ctx, cfg, prev, "apply config")
 }
 
 func (m *machineManager) ApplyPatch(ctx context.Context, r io.Reader, w io.Writer) error {
@@ -305,6 +308,13 @@ func (m *machineManager) ApplyPatch(ctx context.Context, r io.Reader, w io.Write
 		return fmt.Errorf("patch: %w", err)
 	}
 
+	return m.applyConfig(ctx, cfg, prev, "apply patch")
+}
+
+func (m *machineManager) applyConfig(ctx context.Context, cfg, prev *config.MachineConfig, operation string) error {
+	if err := m.guard.Check(diskguard.OpConfigChange); err != nil {
+		return fmt.Errorf("%s: %w", operation, err)
+	}
 	applier := config.NewApplier(cfg, prev, m.runner, m.store)
 	if err := applier.Apply(ctx); err != nil {
 		return fmt.Errorf("apply: %w", err)
@@ -355,6 +365,10 @@ func (m *machineManager) DashboardSetNetwork(ctx context.Context, r io.Reader, w
 	}
 	cfg.Network = netCfg.Network
 
+	if err := m.guard.Check(diskguard.OpConfigChange); err != nil {
+		return fmt.Errorf("DashboardSetNetwork: %w", err)
+	}
+
 	applier := config.NewNetworkOnlyApplier(&cfg, prev, m.runner, m.store)
 	if err := applier.Apply(ctx); err != nil {
 		return fmt.Errorf("DashboardSetNetwork: apply: %w", err)
@@ -395,4 +409,38 @@ func (m *machineManager) ShowConfig(_ context.Context, w io.Writer) error {
 	}
 	_, _ = w.Write(b)
 	return nil
+}
+
+func (m *machineManager) writeDiskInfo(w io.Writer, total, available uint64) {
+	_, _ = fmt.Fprintf(w, "Disk:           %s / %s\n", formatBytes(total-available), formatBytes(total))
+	status, err := m.guard.Status(total)
+	if err != nil {
+		_, _ = fmt.Fprintln(w, "Disk Pressure:  unknown")
+		return
+	}
+	pressure := string(status.Phase)
+	if status.Phase == diskguard.PhaseEmergency {
+		pressure += fmt.Sprintf(" (free %s, reserve %s / %s)", formatBytes(available), formatBytes(status.ReserveRemainingBytes), formatBytes(status.ReserveTotalBytes))
+	}
+	if status.ManualReleaseRequired {
+		pressure += " (run 'machine recover')"
+	}
+	_, _ = fmt.Fprintln(w, "Disk Pressure:  "+pressure)
+}
+
+func (m *machineManager) Recover(ctx context.Context, w io.Writer) error {
+	err := m.guard.ManualRelease(ctx)
+	switch {
+	case err == nil:
+		_, _ = fmt.Fprintln(w, "Disk pressure released. Previously running containers are restarted.")
+		return nil
+	case errors.Is(err, diskguard.ErrRestartPending):
+		_, _ = fmt.Fprintln(w, "Disk pressure released. Some containers are waiting to restart. The controller will retry automatically.")
+		return nil
+	case errors.Is(err, diskguard.ErrDebugActive):
+		_, _ = fmt.Fprintln(w, "Disk pressure release is deferred until the debug session ends.")
+		return nil
+	default:
+		return fmt.Errorf("recover: %w", err)
+	}
 }

@@ -40,6 +40,7 @@ ssh <server> [command [options]]
   - [`machine logs`](machine.md#machine-logs) — Показать системные журналы
   - [`machine dmesg`](machine.md#machine-dmesg) — Показать сообщения кольцевого буфера ядра
   - [`machine info`](machine.md#machine-info) — Показать сведения о машине
+  - [`machine recover`](machine.md#machine-recover) — Восстановить работу машины после аварии
   - [`machine reboot`](machine.md#machine-reboot) — Перезагрузить машину
   - [`machine upgrade`](machine.md#machine-upgrade) — Обновить до последнего образа системы
   - [`machine rollback`](machine.md#machine-rollback) — Откатиться на предыдущий образ системы

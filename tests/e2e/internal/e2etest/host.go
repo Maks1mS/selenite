@@ -7,11 +7,13 @@
 package e2etest
 
 import (
+	"encoding/base64"
 	"fmt"
 	"path"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -52,6 +54,31 @@ func (c *Client) HostCmdInt(t testing.TB, cmd string) int64 {
 func (c *Client) HostFile(t testing.TB, file string) string {
 	t.Helper()
 	return PtyText(c.Debug(t, "cat "+path.Join("/host", file)))
+}
+
+func (c *Client) WriteHostFile(t testing.TB, file, content string) {
+	t.Helper()
+	encoded := base64.StdEncoding.EncodeToString([]byte(content))
+	cmd := fmt.Sprintf("sh -ec 'mkdir -p %s; echo %s | base64 -d > %s; cat %s'", path.Dir(file), encoded, file, file)
+	c.RunHostCmdVerified(t, cmd, PtyText(content))
+}
+
+func (c *Client) RunHostCmdVerified(t testing.TB, cmd, want string) {
+	t.Helper()
+	const attempts = 5
+	for attempt := 1; ; attempt++ {
+		out, err := c.TryRunPTY(fmt.Sprintf(
+			"debug quay.io/quay/busybox -- sh -c \"chroot /host %s && echo done-marker\"", cmd))
+		got := PtyText(out)
+		if err == nil && strings.Contains(got, "done-marker") && strings.Contains(got, want) {
+			return
+		}
+		if attempt >= attempts {
+			t.Fatalf("RunHostCmdVerified: %q did not produce %q after %d attempts\nlast output: %s\nlast error: %v", cmd, want, attempts, got, err)
+		}
+		c.MaybeRedial(t, err)
+		time.Sleep(time.Second)
+	}
 }
 
 // HostFileExists reports whether a file exists on the host.

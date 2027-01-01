@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"altlinux.space/alt-atomic/selenite/internal/diskguard"
 	"altlinux.space/alt-atomic/selenite/internal/executil/mocks"
 	config "altlinux.space/alt-atomic/selenite/internal/machine/config/v1"
 )
@@ -42,9 +43,14 @@ func (s *capturingStore) Save(cfg *config.MachineConfig) error { s.saved = cfg; 
 
 func newTestMachine(t *testing.T, runner *mocks.MockRunner) *machineManager {
 	t.Helper()
+	guard := diskguard.New()
+	guard.StateDir = t.TempDir()
+	guard.Ballast.Dir = t.TempDir()
+	guard.Runner = runner
 	return &machineManager{
 		runner: runner,
 		store:  noopStore{},
+		guard:  guard,
 	}
 }
 
@@ -223,7 +229,8 @@ sysctl:
 			Return(nil)
 
 		store := &capturingStore{loaded: &config.MachineConfig{}}
-		m := &machineManager{runner: r, store: store}
+		m := newTestMachine(t, r)
+		m.store = store
 
 		cfg := `
 access:
@@ -320,7 +327,8 @@ func TestDashboardSetNetwork(t *testing.T) {
 
 		// No users: the machine is not provisioned yet.
 		store := &capturingStore{loaded: &config.MachineConfig{}}
-		m := &machineManager{runner: r, store: store}
+		m := newTestMachine(t, r)
+		m.store = store
 
 		cfg := `
 network:
@@ -350,7 +358,8 @@ network:
 			Return(nil)
 
 		store := &capturingStore{loaded: &config.MachineConfig{}}
-		m := &machineManager{runner: r, store: store}
+		m := newTestMachine(t, r)
+		m.store = store
 
 		cfg := `
 network:

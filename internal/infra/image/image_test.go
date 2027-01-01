@@ -8,6 +8,8 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -15,6 +17,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"altlinux.space/alt-atomic/selenite/internal/diskguard"
 	"altlinux.space/alt-atomic/selenite/internal/executil/mocks"
 )
 
@@ -22,10 +25,19 @@ func newTestImageManager(t *testing.T, runner *mocks.MockRunner) *imageManager {
 	t.Helper()
 	return &imageManager{
 		runner: runner,
+		guard:  &diskguard.Guard{StateDir: t.TempDir()},
 	}
 }
 
 func TestLoad(t *testing.T) {
+	t.Run("blocked during disk emergency", func(t *testing.T) {
+		m := newTestImageManager(t, mocks.NewMockRunner(t))
+		require.NoError(t, os.WriteFile(filepath.Join(m.guard.StateDir, "emergency"), nil, 0o600))
+		err := m.Load(t.Context(), strings.NewReader("archive"), io.Discard)
+		require.ErrorContains(t, err, "disk pressure emergency")
+		require.ErrorContains(t, err, "image write")
+	})
+
 	t.Run("streams archive to helper", func(t *testing.T) {
 		r := mocks.NewMockRunner(t)
 		r.EXPECT().

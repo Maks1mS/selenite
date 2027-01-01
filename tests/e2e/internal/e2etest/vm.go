@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -91,6 +92,20 @@ func (c *Client) PublicKey() gossh.PublicKey {
 // Addr returns the VM's SSH address.
 func (c *Client) Addr() string {
 	return c.addr
+}
+
+func (c *Client) MaybeRedial(t testing.TB, err error) {
+	t.Helper()
+	if err == nil {
+		return
+	}
+	msg := err.Error()
+	for _, marker := range []string{"EOF", "broken pipe", "use of closed", "connection reset"} {
+		if strings.Contains(msg, marker) {
+			c.Redial(t)
+			return
+		}
+	}
 }
 
 // Redial drops the current connection and establishes a new one with the same

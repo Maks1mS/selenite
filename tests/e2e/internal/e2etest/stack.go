@@ -40,6 +40,7 @@ func (c *Client) WaitStackRunning(t testing.TB, stackName string) {
 		if err == nil && strings.Contains(out, "Up ") {
 			return
 		}
+		c.MaybeRedial(t, err)
 		if time.Now().After(deadline) {
 			t.Fatalf("stack %q did not come up in time\nlast output: %s\nlast error: %v", stackName, out, err)
 		}
@@ -62,6 +63,7 @@ func (c *Client) WaitStackHealthy(t testing.TB, stackName string) {
 				t.Fatalf("stack %q is unhealthy\nlast output: %s\nstack logs: %s", stackName, out, c.stackLogs(stackName))
 			}
 		}
+		c.MaybeRedial(t, err)
 		if time.Now().After(deadline) {
 			t.Fatalf("stack %q did not become healthy in time\nlast output: %s\nlast error: %v\nstack logs: %s", stackName, out, err, c.stackLogs(stackName))
 		}
