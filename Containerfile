@@ -1,4 +1,4 @@
-FROM altlinux.space/alt-atomic/core-minimal/stable:20261220@sha256:26b2c3a703d8bfc8779deb05dfe415eb48b933ddf751e0b83d8842d5a41106af as base
+FROM altlinux.space/alt-atomic/core-minimal/stable:20261231@sha256:d838256870564d3d5a72a9ab59b8bcf832071d2345bfcc6a58fcd43c0ee7d626 as base
 
 FROM base as builder
 
