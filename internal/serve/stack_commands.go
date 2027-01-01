@@ -32,6 +32,7 @@ func stackCommand(sess ssh.Session, tr *i18n.Translator) *cli.Command {
 			stackPsCommand(tr),
 			stackLogsCommand(tr),
 			stackExecCommand(sess, tr),
+			stackCpCommand(sess, tr),
 		},
 	}
 	return cmd
@@ -262,6 +263,44 @@ func stackExecCommand(sess ssh.Session, tr *i18n.Translator) *cli.Command {
 			opts.User = c.String("user")
 			opts.Workdir = c.String("workdir")
 			return compose.NewManager().Exec(ctx, name, service, command, opts)
+		},
+	}
+}
+
+func stackCpCommand(sess ssh.Session, tr *i18n.Translator) *cli.Command {
+	return &cli.Command{
+		Name:      "cp",
+		Usage:     tr.Get("Copy files and directories to or from a service container"),
+		ArgsUsage: "<name> <source> <destination>",
+		Description: tr.Get("Use `-` for a tar stream and `service:path` for the container path.\n" +
+			"Upload to an existing directory. Use SSH without a terminal.\n" +
+			"Requires the `invoke` permission on `stack/<name>`."),
+		Metadata: map[string]any{
+			"examples": []string{
+				"tar -cf - config.yml | ssh server stack cp myapp - web:/tmp",
+				"ssh server stack cp myapp web:/tmp/config.yml - | tar -xOf - > config.yml",
+				"tar -cf - data | ssh server stack cp myapp - web:/tmp",
+				"ssh server stack cp myapp web:/tmp/data - > data.tar",
+			},
+		},
+		StopOnNthArg: new(1),
+		Before:       beforeChecks(requireStackName(tr), requirePermission(tr, "stack/{0}", access.InvokeVerb)),
+		Action: func(ctx context.Context, c *cli.Command) error {
+			if sess != nil {
+				if _, _, ok := sess.Pty(); ok {
+					return errors.New(tr.Get("file transfer requires SSH without a terminal"))
+				}
+			}
+			args := c.Args().Tail()
+			if err := compose.ValidateCopyArgs(args); err != nil {
+				if errors.Is(err, compose.ErrCopyArgs) {
+					return errors.New(tr.Get("expected - service:path or service:path -"))
+				}
+				return fmt.Errorf("cp: %w", err)
+			}
+			ctx, cancel := sshpty.NotifyContext(ctx, sess)
+			defer cancel()
+			return compose.NewManager().Copy(ctx, c.Args().First(), args, c.Reader, c.Writer, c.ErrWriter)
 		},
 	}
 }

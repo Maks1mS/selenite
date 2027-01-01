@@ -27,7 +27,7 @@ modules:
     body:
       command: |
         v="$(rpm -q --qf '%{VERSION}-%{RELEASE}' podman-compose)" && \
-        test "$v" = "1.6.0-alt1.selenite1" && \
+        test "$v" = "1.6.0-alt1.selenite2" && \
         echo "podman-compose $v OK" || { echo "unexpected podman-compose version: $v"; exit 1; }
 
   - name: verify short image names resolve to docker.io only

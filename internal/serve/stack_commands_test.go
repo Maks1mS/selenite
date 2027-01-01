@@ -271,3 +271,32 @@ func TestStackShowRBACIsolation(t *testing.T) {
 		require.ErrorContains(t, err, "invalid stack name")
 	})
 }
+
+func TestStackCpArguments(t *testing.T) {
+	ctx := makeRBACCtx(t, stackExecPermCfg("stack/myapp", "invoke"))
+	for _, args := range [][]string{
+		{},
+		{"-"},
+		{"-", "-"},
+		{"web:file", "db:file"},
+		{"-", "web:file", "extra"},
+		{"-", "/tmp/file"},
+		{":file", "-"},
+		{"-", "web:"},
+	} {
+		_, err := runStackCmd(t, ctx, append([]string{"stack", "cp", "myapp"}, args...)...)
+		require.ErrorContains(t, err, "expected", args)
+	}
+	_, err := runStackCmd(t, ctx, "stack", "cp", "myapp", "-", "bad service:file")
+	require.ErrorContains(t, err, "invalid service")
+}
+
+func TestStackCpRequiresInvoke(t *testing.T) {
+	for _, cfg := range []v1.AccessConfig{
+		stackExecPermCfg("stack/myapp", "get"),
+		stackExecPermCfg("stack/other", "invoke"),
+	} {
+		_, err := runStackCmd(t, makeRBACCtx(t, cfg), "stack", "cp", "myapp", "web:file", "-")
+		require.ErrorContains(t, err, "permission denied: invoke stack/myapp")
+	}
+}

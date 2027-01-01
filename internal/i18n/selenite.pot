@@ -22,8 +22,12 @@ msgstr ""
 msgid "COMMANDS:"
 msgstr ""
 
-#: internal/serve/stack_commands.go:229
+#: internal/serve/stack_commands.go:230
 msgid "Container user (name or UID[:GID], 0 for root)"
+msgstr ""
+
+#: internal/serve/stack_commands.go:273
+msgid "Copy files and directories to or from a service container"
 msgstr ""
 
 #: internal/serve/network_commands.go:60
@@ -34,7 +38,7 @@ msgstr ""
 msgid "Create a secret from stdin"
 msgstr ""
 
-#: internal/serve/stack_commands.go:70
+#: internal/serve/stack_commands.go:71
 msgid "Create or update a stack from stdin (compose.yml)"
 msgstr ""
 
@@ -74,7 +78,7 @@ msgstr ""
 msgid "Flag"
 msgstr ""
 
-#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:200
+#: internal/serve/machine_commands.go:89 internal/serve/stack_commands.go:201
 msgid "Follow log output"
 msgstr ""
 
@@ -98,7 +102,7 @@ msgstr ""
 msgid "Inspect a network"
 msgstr ""
 
-#: internal/serve/stack_commands.go:87
+#: internal/serve/stack_commands.go:88
 msgid "List all stacks"
 msgstr ""
 
@@ -225,7 +229,7 @@ msgstr ""
 msgid "Remove a secret"
 msgstr ""
 
-#: internal/serve/stack_commands.go:160
+#: internal/serve/stack_commands.go:161
 msgid "Remove a stack"
 msgstr ""
 
@@ -261,11 +265,11 @@ msgstr ""
 msgid "Run 'ssh <server> help <command>' for more information about a command."
 msgstr ""
 
-#: internal/serve/stack_commands.go:214
+#: internal/serve/stack_commands.go:215
 msgid "Run a command in a service container"
 msgstr ""
 
-#: internal/serve/stack_commands.go:216
+#: internal/serve/stack_commands.go:217
 msgid ""
 "Runs a command in a running service container.\n"
 "Use `ssh -t` for an interactive session.\n"
@@ -298,15 +302,15 @@ msgstr ""
 msgid "Show machine info"
 msgstr ""
 
-#: internal/serve/stack_commands.go:109
+#: internal/serve/stack_commands.go:110
 msgid "Show stack configuration (compose.yml)"
 msgstr ""
 
-#: internal/serve/stack_commands.go:175
+#: internal/serve/stack_commands.go:176
 msgid "Show stack container status"
 msgstr ""
 
-#: internal/serve/stack_commands.go:190
+#: internal/serve/stack_commands.go:191
 msgid "Show stack logs"
 msgstr ""
 
@@ -328,11 +332,11 @@ msgstr ""
 msgid "Start a privileged debug container"
 msgstr ""
 
-#: internal/serve/stack_commands.go:124
+#: internal/serve/stack_commands.go:125
 msgid "Start a stack"
 msgstr ""
 
-#: internal/serve/stack_commands.go:142
+#: internal/serve/stack_commands.go:143
 msgid "Stop a stack"
 msgstr ""
 
@@ -358,15 +362,22 @@ msgstr ""
 msgid "Upgrade to the latest system image"
 msgstr ""
 
+#: internal/serve/stack_commands.go:275
+msgid ""
+"Use `-` for a tar stream and `service:path` for the container path.\n"
+"Upload to an existing directory. Use SSH without a terminal.\n"
+"Requires the `invoke` permission on `stack/<name>`."
+msgstr ""
+
 #: internal/serve/machine_commands.go:64
 msgid "Wait for new messages"
 msgstr ""
 
-#: internal/serve/stack_commands.go:230
+#: internal/serve/stack_commands.go:231
 msgid "Working directory inside the container"
 msgstr ""
 
-#: internal/serve/stack_commands.go:72
+#: internal/serve/stack_commands.go:73
 msgid ""
 "Writes the compose.yml read from stdin and brings the stack up. If the stack "
 "already exists, it is updated in place."
@@ -384,7 +395,7 @@ msgstr ""
 msgid "`[options]` — the flags listed under %s"
 msgstr ""
 
-#: internal/serve/stack_commands.go:61
+#: internal/serve/stack_commands.go:62
 msgid "command is required"
 msgstr ""
 
@@ -396,8 +407,16 @@ msgstr ""
 msgid "default: %s"
 msgstr ""
 
-#: internal/serve/stack_commands.go:92
+#: internal/serve/stack_commands.go:297
+msgid "expected - service:path or service:path -"
+msgstr ""
+
+#: internal/serve/stack_commands.go:93
 msgid "failed to list stacks"
+msgstr ""
+
+#: internal/serve/stack_commands.go:291
+msgid "file transfer requires SSH without a terminal"
 msgstr ""
 
 #: internal/serve/commands.go:231
@@ -416,7 +435,7 @@ msgstr ""
 msgid "network name required"
 msgstr ""
 
-#: internal/serve/stack_commands.go:95
+#: internal/serve/stack_commands.go:96
 msgid "no stacks deployed"
 msgstr ""
 
@@ -444,11 +463,11 @@ msgstr ""
 msgid "secret name required"
 msgstr ""
 
-#: internal/serve/stack_commands.go:59
+#: internal/serve/stack_commands.go:60
 msgid "service name required"
 msgstr ""
 
-#: internal/serve/stack_commands.go:43
+#: internal/serve/stack_commands.go:44
 msgid "stack name required"
 msgstr ""
 

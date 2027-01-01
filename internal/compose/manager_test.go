@@ -429,3 +429,37 @@ func TestExec(t *testing.T) {
 		require.Nil(t, executil.ExitErrorFrom(err))
 	})
 }
+
+func TestCopy(t *testing.T) {
+	for _, args := range [][]string{{"-", "web:/tmp"}, {"web:/tmp/a b:c", "-"}} {
+		r := &mockRunner{}
+		m := newTestManager(t, r)
+		input := strings.NewReader("archive")
+		var stdout, stderr strings.Builder
+		require.NoError(t, m.Copy(t.Context(), "myapp", args, input, &stdout, &stderr))
+		require.Len(t, r.calls, 1)
+		call := r.calls[0]
+		require.Equal(t, ExecutorBin, call.name)
+		require.Equal(t, []string{m.stackPath("myapp"), "cp", args[0], args[1]}, call.args)
+		cmd := applyOpts(t, call.opts)
+		if args[0] == "-" {
+			require.Same(t, input, cmd.Stdin)
+		} else {
+			require.Nil(t, cmd.Stdin)
+		}
+		require.Same(t, &stdout, cmd.Stdout)
+		require.Same(t, &stderr, cmd.Stderr)
+	}
+}
+
+func TestCopyRejectsHostPaths(t *testing.T) {
+	r := &mockRunner{}
+	m := newTestManager(t, r)
+	for _, args := range [][]string{
+		{"/etc/passwd", "web:/tmp"}, {"web:/tmp", "/tmp/file"}, {"-", "--help:path"}, {"-", "/host:file"},
+	} {
+		require.Error(t, m.Copy(t.Context(), "myapp", args, nil, nil, nil))
+	}
+	require.Error(t, m.Copy(t.Context(), "../other", []string{"-", "web:/tmp"}, nil, nil, nil))
+	require.Empty(t, r.calls)
+}

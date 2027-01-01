@@ -51,6 +51,7 @@ var protectedCommands = []commandRBACCase{
 	{[]string{"", "stack", "ps", "myapp"}, "stack/myapp", "get"},
 	{[]string{"", "stack", "logs", "myapp"}, "stack/myapp", "get"},
 	{[]string{"", "stack", "exec", "myapp", "web", "true"}, "stack/myapp", "invoke"},
+	{[]string{"", "stack", "cp", "myapp", "web:/tmp/data", "-"}, "stack/myapp", "invoke"},
 	{[]string{"", "stack", "show", "myapp"}, "stack/myapp", "read"},
 	// secret
 	{[]string{"", "infra", "secret", "create", "mysecret"}, "infra/secret/mysecret", "create"},
